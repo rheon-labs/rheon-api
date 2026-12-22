@@ -1,0 +1,32 @@
+name: Sync docs
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-docs
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy docs from docs.rheon.io
+        run: ./scripts/sync-docs.sh
+      - name: Commit if something changed
+        run: |
+          git add -A docs
+          if git diff --cached --quiet; then
+            echo "Docs are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync docs from docs.rheon.io"
+          git push

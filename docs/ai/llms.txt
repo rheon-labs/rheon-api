@@ -1,0 +1,77 @@
+# Rheon partner docs
+
+> Rheon connects partners to payment providers through one API. These docs cover getting API access, reading what your key can do, onboarding your users as Rheon customers up to the provider's decision on each user, and then prices and payments: bank on-ramp, virtual accounts and bank off-ramp.
+
+This is the Rheon partner integration guide for AI assistants, the same content as the public docs at https://docs.rheon.io. It is public: every link below works with a plain GET. The API base URL is https://api.sandbox.rheon.io; partner keys are sandbox keys.
+
+GET /v1/config can list routes, products or payment methods that these docs do not describe, and answers can carry values not documented here: skip a route or value you do not know, never fail on it.
+
+- [Everything in one file](https://docs.rheon.io/integration/ai/llms-full.txt): every page in order, then the API reference
+
+## Getting started
+
+- [What is Rheon](https://docs.rheon.io/integration/ai/introduction.md): One API to onboard your users and move money for them between bank accounts and their own crypto wallets.
+- [Sandbox](https://docs.rheon.io/integration/ai/sandbox.md): Test each product with your sandbox key: the sandbox-only calls and Rheon's test price for Apple Pay.
+
+## Integration
+
+- API access
+  - [Get access](https://docs.rheon.io/integration/ai/integration/access.md): Your sandbox API key, and how to send it.
+  - [What your key can do](https://docs.rheon.io/integration/ai/integration/config.md): GET /v1/config: whether your key may onboard, and which KYC each route needs.
+- [How your users are verified](https://docs.rheon.io/integration/ai/integration/verification.md): Who verifies your users is set per route. Read each route's KYC mode, then follow its path.
+- You verify users
+  - [Create a customer and share their KYC](https://docs.rheon.io/integration/ai/integration/create-customer.md): Create the customer with a share token and the user's contact data, or first with your user id alone.
+  - [Follow the identity](https://docs.rheon.io/integration/ai/integration/identity-status.md): Poll the customer until the provider decides, and act on the next action.
+  - [Data requests](https://docs.rheon.io/integration/ai/integration/data-requests.md): When the provider needs more data than the shared KYC gave it.
+  - [Send a share token](https://docs.rheon.io/integration/ai/integration/share-token.md): The first share token for a customer created without identity, or a new one when the provider asks.
+- [The payment provider verifies users](https://docs.rheon.io/integration/ai/integration/provider-kyc.md): Create the customer with your user id alone, then follow the provider's verification steps before or during payment.
+- [Wallets](https://docs.rheon.io/integration/ai/integration/wallets.md): Create or reopen a user-controlled wallet, prove ownership, then buy crypto into it.
+- [Webhooks](https://docs.rheon.io/integration/ai/integration/webhooks.md): Rheon tells your server when a transaction, deposit, virtual account or customer identity changes.
+- [Support](https://docs.rheon.io/integration/ai/integration/support.md): What to send when you contact Rheon.
+
+## Products
+
+- On-ramp (buy crypto)
+  - [Bank on-ramp](https://docs.rheon.io/integration/ai/products/bank-onramp.md): One bank payment: your user pays fiat, the route's crypto arrives in their wallet.
+  - [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md): A reusable IBAN: every bank deposit arrives as the route's crypto in the wallet you name.
+  - [Onboard a company](https://docs.rheon.io/integration/ai/products/company-onboarding.md): Verify a company on the provider's own pages, prove its wallet with a signed challenge, then open its EUR virtual account.
+  - [Close a company's virtual account](https://docs.rheon.io/integration/ai/products/close-virtual-account.md): Close a company's virtual account, so its IBAN is no longer handed out and the company can open a new one.
+  - [Currency access](https://docs.rheon.io/integration/ai/products/currency-access.md): A verified customer asks the provider for another currency (USD for a person or a company, GBP for a company, BRL for both, AUD for a person). A person answers the provider's questions through the API, a company on the provider's own page.
+  - [Pay with Apple Pay through Rheon](https://docs.rheon.io/integration/ai/products/apple-pay.md): The native Apple Pay flow with the Rheon API, on a website or in an iOS app: quote, transaction, Apple Pay sheet, token and status.
+  - [Pay with Google Pay through Rheon](https://docs.rheon.io/integration/ai/products/google-pay.md): The native Google Pay flow with the Rheon API, in an Android app or on a website on any device: quote, transaction, Google Pay sheet, token and status.
+  - [Pay by card on the provider's page](https://docs.rheon.io/integration/ai/products/card-checkout.md): Card checkout: quote, transaction, the provider's card page, verification and status.
+- Off-ramp (sell crypto)
+  - [Bank off-ramp](https://docs.rheon.io/integration/ai/products/bank-offramp.md): Crypto to the user's bank account.
+  - [Cash out crypto to a card](https://docs.rheon.io/integration/ai/products/card-cash-out.md): Card cash-out: quote, transaction, the provider's cash-out page, the crypto send and the payout to the user's card.
+- Cross-chain (crypto to crypto)
+  - [Move crypto between chains](https://docs.rheon.io/integration/ai/products/bridge.md): Bridge routes: compare the providers, pick one, sign in the user's own wallet and follow the transfer to delivery.
+- Cards (spend from the wallet)
+  - [Issue cards that spend from your user's wallet](https://docs.rheon.io/integration/ai/products/card-issuing.md): Card issuing: the cardholder, the ID check, the wallet and its spending approval, the card, its limits and its payments.
+- Apple Pay setup
+  - [Prepare Apple Pay](https://docs.rheon.io/integration/ai/products/prepare-apple-pay.md): The Apple side of Apple Pay, on a website or in an iOS app: your Apple developer account, a merchant ID, the certificates and the setup for your platform.
+
+## Embedding
+
+- [Embed the widget](https://docs.rheon.io/integration/ai/embedding/overview.md): Open Rheon's hosted widget for one user visit: create the session on your server, then show it inline, as an overlay, in a popup, in a new tab or as a plain link.
+- [Use your page's wallet](https://docs.rheon.io/integration/ai/embedding/wallet-hooks.md): Let the widget hand a sell's send or a cross-chain transfer's signing to the wallet your page already connected: onSendCrypto and onSolanaWallet.
+- [Payment links](https://docs.rheon.io/integration/ai/embedding/payment-links.md): A reusable link that opens the widget for a fixed amount: create it from your server, share its address, follow its payments.
+- [Prefilled links](https://docs.rheon.io/integration/ai/embedding/prefilled-links.md): Open the widget with the journey, payment method, currency, amount, token, network and wallet already chosen, so the user only confirms.
+
+## Concepts
+
+- Prices
+  - [Routes](https://docs.rheon.io/integration/ai/products/routes.md): The ways your key can move money, from GET /v1/config.
+  - [Estimate](https://docs.rheon.io/integration/ai/products/estimate.md): A price without a customer.
+  - [Quote](https://docs.rheon.io/integration/ai/products/quote.md): A firm price for a customer, or the one next step before it.
+- [Requests, retries and polling](https://docs.rheon.io/integration/ai/concepts/requests.md): Idempotency keys, safe retries, polling, rate limits and request ids.
+- Errors
+  - [Errors](https://docs.rheon.io/integration/ai/concepts/errors.md): One error envelope, and the codes every call can answer.
+  - [Onboarding errors](https://docs.rheon.io/integration/ai/concepts/onboarding-errors.md): The codes of customer creation, a share token and data requests.
+  - [Pricing errors](https://docs.rheon.io/integration/ai/concepts/pricing-errors.md): The codes of estimates and quotes.
+  - [Payment errors](https://docs.rheon.io/integration/ai/concepts/payment-errors.md): The codes of transactions and virtual accounts.
+- [Coverage](https://docs.rheon.io/integration/ai/coverage.md): Every route Rheon offers: what it moves, where, and whether it runs in the sandbox only or in production too.
+
+## API reference
+
+- [API reference](https://docs.rheon.io/integration/ai/api-reference.md): every operation, its parameters, request and response schemas, error codes and examples
+- [OpenAPI spec](https://docs.rheon.io/integration/openapi.json): the same operations as JSON
