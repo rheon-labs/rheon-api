@@ -12,6 +12,10 @@ Rheon switches it on for each partner: until then its `availability` reads `enab
 `reason` `not_enabled`. Ask Rheon. Use its `routeId` and `provider` exactly as the config gives
 them.
 
+Card cash-out serves sellers outside the EEA, the UK and the US. A quote for a seller whose
+`country` is there answers `400 no_route` with `details.reason` `not_available_for_user`, and
+nothing is stored.
+
 ## The flow at a glance
 
 ```text

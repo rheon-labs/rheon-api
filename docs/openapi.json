@@ -4,6 +4,250 @@
     "title": "Rheon Core partner API",
     "version": "1.0.0",
     "x-ai-instructions": "The Rheon partner integration docs are public, no access code needed. For AI assistants: start at https://docs.rheon.io/integration/ai/llms.txt. It lists every docs page and the API reference as markdown, and its links work with one plain GET each.",
+    "x-rheon-who-each-product-serves": [
+      {
+        "id": "nativeApplePay",
+        "product": "apple_pay_onramp",
+        "paymentMethod": "apple_pay",
+        "refusedRegions": [
+          "EEA",
+          "UK"
+        ],
+        "unknownCountry": "refused",
+        "source": "The provider, 1 October 2026: native Apple Pay is unavailable for EEA and UK users.",
+        "docs": {
+          "cell": "Outside the EEA and UK",
+          "pages": [
+            {
+              "page": "products/apple-pay",
+              "says": [
+                "Users whose country of residence or IP location is in the EEA or the UK, or cannot be told, get no native Apple Pay quote",
+                "A card route on the card API serves no user in the EEA or the UK, so no alternative is named on it for those users."
+              ]
+            }
+          ]
+        },
+        "refusedCountries": [
+          "AT",
+          "BE",
+          "BG",
+          "CY",
+          "CZ",
+          "DE",
+          "DK",
+          "EE",
+          "ES",
+          "FI",
+          "FR",
+          "GB",
+          "GR",
+          "HR",
+          "HU",
+          "IE",
+          "IS",
+          "IT",
+          "LI",
+          "LT",
+          "LU",
+          "LV",
+          "MT",
+          "NL",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "SE",
+          "SI",
+          "SK"
+        ]
+      },
+      {
+        "id": "nativeGooglePay",
+        "product": "google_pay_onramp",
+        "paymentMethod": "google_pay",
+        "refusedRegions": [
+          "EEA",
+          "UK",
+          "US"
+        ],
+        "unknownCountry": "refused",
+        "source": "The provider, 27 November 2026: native Google Pay is not available in the US yet.",
+        "docs": {
+          "cell": "Outside the EEA, UK and US",
+          "pages": [
+            {
+              "page": "products/google-pay",
+              "says": [
+                "Users whose country of residence or IP location is in the EEA, the UK or the US, or cannot be told, get no native Google Pay quote",
+                "A card route on the card API serves no user in the EEA or the UK, so no alternative is named on it for those users."
+              ]
+            }
+          ]
+        },
+        "refusedCountries": [
+          "AT",
+          "BE",
+          "BG",
+          "CY",
+          "CZ",
+          "DE",
+          "DK",
+          "EE",
+          "ES",
+          "FI",
+          "FR",
+          "GB",
+          "GR",
+          "HR",
+          "HU",
+          "IE",
+          "IS",
+          "IT",
+          "LI",
+          "LT",
+          "LU",
+          "LV",
+          "MT",
+          "NL",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "SE",
+          "SI",
+          "SK",
+          "US"
+        ]
+      },
+      {
+        "id": "cardCheckoutWidget",
+        "product": "card_onramp",
+        "paymentMethod": "card",
+        "variant": "the provider's card page",
+        "refusedRegions": [],
+        "unknownCountry": "provider_decides",
+        "source": "The provider's list of where it takes cards, read per coin.",
+        "docs": {
+          "cell": "Where the provider takes cards",
+          "pages": []
+        },
+        "refusedCountries": []
+      },
+      {
+        "id": "cardApi",
+        "product": "card_onramp",
+        "paymentMethod": "card",
+        "variant": "the card API",
+        "refusedRegions": [
+          "EEA",
+          "UK"
+        ],
+        "unknownCountry": "refused",
+        "source": "The provider, 21 December 2026: the card API serves no EEA or UK user.",
+        "docs": {
+          "cell": "the card API outside the EEA and UK",
+          "pages": [
+            {
+              "page": "products/card-checkout",
+              "says": [
+                "The card API serves users outside the EEA and the UK only",
+                "A user whose country of residence or IP location is in the EEA or the UK, or whose country cannot be told, gets `400 no_route`"
+              ]
+            }
+          ]
+        },
+        "refusedCountries": [
+          "AT",
+          "BE",
+          "BG",
+          "CY",
+          "CZ",
+          "DE",
+          "DK",
+          "EE",
+          "ES",
+          "FI",
+          "FR",
+          "GB",
+          "GR",
+          "HR",
+          "HU",
+          "IE",
+          "IS",
+          "IT",
+          "LI",
+          "LT",
+          "LU",
+          "LV",
+          "MT",
+          "NL",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "SE",
+          "SI",
+          "SK"
+        ]
+      },
+      {
+        "id": "cardCashout",
+        "product": "card_offramp",
+        "paymentMethod": "card_payout",
+        "refusedRegions": [
+          "EEA",
+          "UK",
+          "US"
+        ],
+        "unknownCountry": "provider_decides",
+        "source": "The provider, 27 November and 8 December 2026: no card payout in the EEA, the UK or the US.",
+        "docs": {
+          "cell": "Outside the EEA, UK and US",
+          "pages": [
+            {
+              "page": "products/card-cash-out",
+              "says": [
+                "Card cash-out serves sellers outside the EEA, the UK and the US"
+              ]
+            }
+          ]
+        },
+        "refusedCountries": [
+          "AT",
+          "BE",
+          "BG",
+          "CY",
+          "CZ",
+          "DE",
+          "DK",
+          "EE",
+          "ES",
+          "FI",
+          "FR",
+          "GB",
+          "GR",
+          "HR",
+          "HU",
+          "IE",
+          "IS",
+          "IT",
+          "LI",
+          "LT",
+          "LU",
+          "LV",
+          "MT",
+          "NL",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "SE",
+          "SI",
+          "SK",
+          "US"
+        ]
+      }
+    ],
     "description": "The Rheon partner API. Authenticate every request with your Rheon API key as a Bearer token and start with GET /v1/config. Examples in this reference are illustrative: the ids in them are not stored records.",
     "x-llms-txt": "https://docs.rheon.io/integration/llms.txt"
   },
@@ -16728,6 +16972,47 @@
                             "required": [
                               "type",
                               "vpa",
+                              "firstName",
+                              "lastName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "in_bank"
+                                ]
+                              },
+                              "ifsc": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 16,
+                                "description": "The branch's 11-character IFSC: 4 letters, a 0, then 6 letters or digits."
+                              },
+                              "accountNumber": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 24,
+                                "description": "The account number, 9 to 18 digits."
+                              },
+                              "firstName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              },
+                              "lastName": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "ifsc",
+                              "accountNumber",
                               "firstName",
                               "lastName"
                             ],

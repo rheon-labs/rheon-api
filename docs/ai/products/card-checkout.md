@@ -40,17 +40,18 @@ link opens changes:
 
 ### Who the card API serves
 
-The card API serves users outside the EEA and the UK only, judged by the user's location. A quote
-for a user there answers `400 no_route` with `details.reason` `not_available_for_user`, and
-nothing is stored.
+The card API serves users outside the EEA and the UK only, judged by the `country` and `userIp`
+you send with the quote. A user whose country of residence or IP location is in the EEA or the UK,
+or whose country cannot be told, gets `400 no_route` with `details.reason`
+`not_available_for_user`, and nothing is stored.
 
 ### KYC stays on your side
 
 On a `partner_kyc` route, create the customer with `contact` and the share token as in
 [Create a customer](https://docs.rheon.io/integration/ai/integration/create-customer.md). Rheon keeps the token and hands it to the
 provider once, on the user's first card quote, so the user is not verified again, as described in
-[A share token kept for Apple Pay](#a-share-token-kept-for-apple-pay-sandbox-on-request). Rheon
-switches this hand-over on per route, in the sandbox for now. A share the provider fails answers
+[A share token kept for Apple Pay](#a-share-token-kept-for-apple-pay-on-request). Rheon
+switches this hand-over on per route. A share the provider fails answers
 `400 no_route` with `partnerCode` `provider_kyc_failed`, and nothing is priced.
 
 ### When the card form does not open
@@ -101,11 +102,11 @@ route's `kyc.mode` in your config says how the user is verified:
 Either way, the provider can still ask the user to verify during the payment, see
 [When the user has to verify](https://docs.rheon.io/integration/ai/products/card-checkout.md#when-the-user-has-to-verify).
 
-### A share token kept for Apple Pay (sandbox, on request)
+### A share token kept for Apple Pay (on request)
 
 A customer's share token can read `shareToken.status` `kept_for_payment`: Rheon keeps it for the
-user's first Apple Pay quote. On a card route where Rheon switched this on for you (sandbox only,
-ask Rheon), a card quote passes that kept token to the provider too:
+user's first Apple Pay quote. On a card route where Rheon switched this on for you (ask Rheon),
+a card quote passes that kept token to the provider too:
 
 - Only once. A share token works once: after a card quote sent it, a later Apple Pay quote
   reads the user's status at the provider and sends nothing.

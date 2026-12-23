@@ -1191,7 +1191,7 @@ does not clear this rejection.
 
 | `shareToken.status` | What it means, and what you do |
 | --- | --- |
-| `kept_for_payment` | Kept until the user's Apple Pay quote (or a card quote, where Rheon switched that on: see [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md#a-share-token-kept-for-apple-pay-sandbox-on-request)). Nothing to do. |
+| `kept_for_payment` | Kept until the user's Apple Pay quote (or a card quote, where Rheon switched that on: see [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md#a-share-token-kept-for-apple-pay-on-request)). Nothing to do. |
 | `sent` | Passed to the provider, no answer read yet. Nothing to do. |
 | `under_review` | The provider is reviewing it. Nothing to do: the payment may still ask the user to verify. |
 | `accepted` | The provider verified the user, and the entry's `state` is `verified`. The payment goes through without a verification step. |
@@ -3797,7 +3797,11 @@ Rheon checks first, for each user, from the `country` and `userIp` you send with
 Users whose country of residence or IP location is in the EEA, the UK or the US, or cannot be
 told, get no native Google Pay quote: the answer is `400 no_route` with `details.reason`
 `not_available_for_user`, and nothing is stored. Offer such a user another route from your
-config. A route's own `blockedCountries` apply as for native Apple Pay.
+config. When the reason is the user's country and your card route can serve that user,
+`details.alternativeProduct` is `card_onramp`: card checkout, see
+[Pay by card](https://docs.rheon.io/integration/ai/products/card-checkout.md). A card route on the card API serves no user in the EEA or
+the UK, so no alternative is named on it for those users. A route's own `blockedCountries` apply
+as for native Apple Pay.
 
 A billing address in the EEA or the UK is refused at payment, before anything is sent to the
 provider.
@@ -3856,17 +3860,18 @@ link opens changes:
 
 ### Who the card API serves
 
-The card API serves users outside the EEA and the UK only, judged by the user's location. A quote
-for a user there answers `400 no_route` with `details.reason` `not_available_for_user`, and
-nothing is stored.
+The card API serves users outside the EEA and the UK only, judged by the `country` and `userIp`
+you send with the quote. A user whose country of residence or IP location is in the EEA or the UK,
+or whose country cannot be told, gets `400 no_route` with `details.reason`
+`not_available_for_user`, and nothing is stored.
 
 ### KYC stays on your side
 
 On a `partner_kyc` route, create the customer with `contact` and the share token as in
 [Create a customer](https://docs.rheon.io/integration/ai/integration/create-customer.md). Rheon keeps the token and hands it to the
 provider once, on the user's first card quote, so the user is not verified again, as described in
-[A share token kept for Apple Pay](#a-share-token-kept-for-apple-pay-sandbox-on-request). Rheon
-switches this hand-over on per route, in the sandbox for now. A share the provider fails answers
+[A share token kept for Apple Pay](#a-share-token-kept-for-apple-pay-on-request). Rheon
+switches this hand-over on per route. A share the provider fails answers
 `400 no_route` with `partnerCode` `provider_kyc_failed`, and nothing is priced.
 
 ### When the card form does not open
@@ -3917,11 +3922,11 @@ route's `kyc.mode` in your config says how the user is verified:
 Either way, the provider can still ask the user to verify during the payment, see
 [When the user has to verify](https://docs.rheon.io/integration/ai/products/card-checkout.md#when-the-user-has-to-verify).
 
-### A share token kept for Apple Pay (sandbox, on request)
+### A share token kept for Apple Pay (on request)
 
 A customer's share token can read `shareToken.status` `kept_for_payment`: Rheon keeps it for the
-user's first Apple Pay quote. On a card route where Rheon switched this on for you (sandbox only,
-ask Rheon), a card quote passes that kept token to the provider too:
+user's first Apple Pay quote. On a card route where Rheon switched this on for you (ask Rheon),
+a card quote passes that kept token to the provider too:
 
 - Only once. A share token works once: after a card quote sent it, a later Apple Pay quote
   reads the user's status at the provider and sends nothing.
@@ -4127,8 +4132,7 @@ Content-Type: application/json
 `type` the method fixes:
 
 Each off-ramp route in `GET /v1/config` also lists the account it takes, so your app can build
-its form from the API instead of hard-coding it (in the sandbox now; in production from the next
-Rheon release). `payoutAccount.type` is the `type` to send (`null` on `sepa_payout`, which takes
+its form from the API instead of hard-coding it. `payoutAccount.type` is the `type` to send (`null` on `sepa_payout`, which takes
 `destination.bankAccount`). `payoutAccount.requiredFields.person` lists the fields, as request
 paths, that a person's account must include, and `.company` those of a company customer's own
 account; `null` when the route pays no such account. `payoutAccount.purpose` says whether
@@ -4510,6 +4514,10 @@ A card cash-out route has `product` `card_offramp` and `paymentMethod` `card_pay
 Rheon switches it on for each partner: until then its `availability` reads `enabled` false with
 `reason` `not_enabled`. Ask Rheon. Use its `routeId` and `provider` exactly as the config gives
 them.
+
+Card cash-out serves sellers outside the EEA, the UK and the US. A quote for a seller whose
+`country` is there answers `400 no_route` with `details.reason` `not_available_for_user`, and
+nothing is stored.
 
 ## The flow at a glance
 
@@ -6417,7 +6425,7 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 | Apple Pay, hosted page, buy | EUR or USD | USDT on `ethereum-sepolia` | Where the provider takes it | Sandbox |
 | Apple Pay, hosted page, buy | EUR | USDC on `solana` | Where the provider takes it | Production |
 | `google_pay_onramp`, `google_pay`, buy | USD | USDT on `ethereum-sepolia` | Outside the EEA, UK and US | Sandbox |
-| `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards | Sandbox |
+| `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA and UK | Sandbox |
 | `card_offramp`, `card_payout`, sell | USDT on `ethereum-sepolia` | EUR, to a Visa or Mastercard | Outside the EEA, UK and US | Sandbox |
 
 ## Cross-chain transfers
@@ -17868,7 +17876,7 @@ Type: any of: object | object | object | object | object
         - No other fields are allowed.
       - No other fields are allowed.
     - Variant 2: object
-      - `payoutAccount` (one of: object | object | object | object | object | object | object | object | object | object | object | object | object | object, required)
+      - `payoutAccount` (one of: object | object | object | object | object | object | object | object | object | object | object | object | object | object | object, required)
         - Variant 1: object
           - `type` (string, required, one of `uk_bank`)
           - `sortCode` (string, required, min length 1, max length 16): The 6-digit sort code.
@@ -17961,16 +17969,23 @@ Type: any of: object | object | object | object | object
           - `lastName` (string, required, min length 1, max length 100)
           - No other fields are allowed.
         - Variant 10: object
+          - `type` (string, required, one of `in_bank`)
+          - `ifsc` (string, required, min length 1, max length 16): The branch's 11-character IFSC: 4 letters, a 0, then 6 letters or digits.
+          - `accountNumber` (string, required, min length 1, max length 24): The account number, 9 to 18 digits.
+          - `firstName` (string, required, min length 1, max length 100)
+          - `lastName` (string, required, min length 1, max length 100)
+          - No other fields are allowed.
+        - Variant 11: object
           - `type` (string, required, one of `pix`)
           - `pixKey` (string, required, min length 1, max length 77): The customer's own Pix key: an email, a +55 phone number, a CPF or CNPJ, or a random key.
           - No other fields are allowed.
-        - Variant 11: object
+        - Variant 12: object
           - `type` (string, required, one of `breb`)
           - `key` (string, required, min length 1, max length 80): The customer's own Bre-B key: an alias (@...), a mobile number, an email or an ID document number.
           - `firstName` (string, required, min length 1, max length 100)
           - `lastName` (string, required, min length 1, max length 100)
           - No other fields are allowed.
-        - Variant 12: object
+        - Variant 13: object
           - `type` (string, required, one of `local_bank`)
           - `bankId` (string, required, min length 1, max length 40): The bank, by its bankId from GET /v1/routes/{id}/payout-banks.
           - `accountNumber` (string, required, min length 1, max length 40): The account number at that bank, 4 to 34 letters or digits.
@@ -17997,7 +18012,7 @@ Type: any of: object | object | object | object | object
           - `taxId` (string, optional, min length 1, max length 24): The company's tax id (RUT in Chile, RNC in the Dominican Republic, NIT in Colombia), 4 to 20 letters or digits. Required on a company's account on cl_bank_payout, do_bank_payout and co_bank_payout; absent on the others.
           - `city` (string, optional, min length 1, max length 60): The holder's city. Required on cl_bank_payout, absent on the others.
           - No other fields are allowed.
-        - Variant 13: object
+        - Variant 14: object
           - `type` (string, required, one of `local_iban`)
           - `iban` (string, required, min length 1, max length 42): The account's IBAN, of the route's country; its check digits must be valid.
           - `bankId` (string, optional, min length 1, max length 40): The bank, by its bankId from GET /v1/routes/{id}/payout-banks. Required on sa_bank_payout and eg_bank_payout, absent on the others.
@@ -18015,7 +18030,7 @@ Type: any of: object | object | object | object | object
           - `phoneNumber` (string, optional, min length 1, max length 24): The holder's phone number in international format. Required on cr_bank_payout, absent on the others.
           - `taxId` (string, optional, min length 1, max length 24): The company's tax id (Costa Rica's cédula jurídica), 4 to 20 letters or digits. Required on cr_bank_payout, absent on the others.
           - No other fields are allowed.
-        - Variant 14: object
+        - Variant 15: object
           - `type` (string, required, one of `mobile_wallet`)
           - `bankId` (string, required, min length 1, max length 40): The wallet provider, by its bankId (`ewl_...`) from GET /v1/routes/{id}/payout-banks.
           - `phoneNumber` (string, required, min length 1, max length 24): The wallet's phone number in international format, such as +8801712345678.

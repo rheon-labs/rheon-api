@@ -76,8 +76,7 @@ Content-Type: application/json
 `type` the method fixes:
 
 Each off-ramp route in `GET /v1/config` also lists the account it takes, so your app can build
-its form from the API instead of hard-coding it (in the sandbox now; in production from the next
-Rheon release). `payoutAccount.type` is the `type` to send (`null` on `sepa_payout`, which takes
+its form from the API instead of hard-coding it. `payoutAccount.type` is the `type` to send (`null` on `sepa_payout`, which takes
 `destination.bankAccount`). `payoutAccount.requiredFields.person` lists the fields, as request
 paths, that a person's account must include, and `.company` those of a company customer's own
 account; `null` when the route pays no such account. `payoutAccount.purpose` says whether

@@ -107,7 +107,7 @@ does not clear this rejection.
 
 | `shareToken.status` | What it means, and what you do |
 | --- | --- |
-| `kept_for_payment` | Kept until the user's Apple Pay quote (or a card quote, where Rheon switched that on: see [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md#a-share-token-kept-for-apple-pay-sandbox-on-request)). Nothing to do. |
+| `kept_for_payment` | Kept until the user's Apple Pay quote (or a card quote, where Rheon switched that on: see [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md#a-share-token-kept-for-apple-pay-on-request)). Nothing to do. |
 | `sent` | Passed to the provider, no answer read yet. Nothing to do. |
 | `under_review` | The provider is reviewing it. Nothing to do: the payment may still ask the user to verify. |
 | `accepted` | The provider verified the user, and the entry's `state` is `verified`. The payment goes through without a verification step. |

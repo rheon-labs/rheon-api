@@ -11429,7 +11429,7 @@ Type: any of: object | object | object | object | object
         - No other fields are allowed.
       - No other fields are allowed.
     - Variant 2: object
-      - `payoutAccount` (one of: object | object | object | object | object | object | object | object | object | object | object | object | object | object, required)
+      - `payoutAccount` (one of: object | object | object | object | object | object | object | object | object | object | object | object | object | object | object, required)
         - Variant 1: object
           - `type` (string, required, one of `uk_bank`)
           - `sortCode` (string, required, min length 1, max length 16): The 6-digit sort code.
@@ -11522,16 +11522,23 @@ Type: any of: object | object | object | object | object
           - `lastName` (string, required, min length 1, max length 100)
           - No other fields are allowed.
         - Variant 10: object
+          - `type` (string, required, one of `in_bank`)
+          - `ifsc` (string, required, min length 1, max length 16): The branch's 11-character IFSC: 4 letters, a 0, then 6 letters or digits.
+          - `accountNumber` (string, required, min length 1, max length 24): The account number, 9 to 18 digits.
+          - `firstName` (string, required, min length 1, max length 100)
+          - `lastName` (string, required, min length 1, max length 100)
+          - No other fields are allowed.
+        - Variant 11: object
           - `type` (string, required, one of `pix`)
           - `pixKey` (string, required, min length 1, max length 77): The customer's own Pix key: an email, a +55 phone number, a CPF or CNPJ, or a random key.
           - No other fields are allowed.
-        - Variant 11: object
+        - Variant 12: object
           - `type` (string, required, one of `breb`)
           - `key` (string, required, min length 1, max length 80): The customer's own Bre-B key: an alias (@...), a mobile number, an email or an ID document number.
           - `firstName` (string, required, min length 1, max length 100)
           - `lastName` (string, required, min length 1, max length 100)
           - No other fields are allowed.
-        - Variant 12: object
+        - Variant 13: object
           - `type` (string, required, one of `local_bank`)
           - `bankId` (string, required, min length 1, max length 40): The bank, by its bankId from GET /v1/routes/{id}/payout-banks.
           - `accountNumber` (string, required, min length 1, max length 40): The account number at that bank, 4 to 34 letters or digits.
@@ -11558,7 +11565,7 @@ Type: any of: object | object | object | object | object
           - `taxId` (string, optional, min length 1, max length 24): The company's tax id (RUT in Chile, RNC in the Dominican Republic, NIT in Colombia), 4 to 20 letters or digits. Required on a company's account on cl_bank_payout, do_bank_payout and co_bank_payout; absent on the others.
           - `city` (string, optional, min length 1, max length 60): The holder's city. Required on cl_bank_payout, absent on the others.
           - No other fields are allowed.
-        - Variant 13: object
+        - Variant 14: object
           - `type` (string, required, one of `local_iban`)
           - `iban` (string, required, min length 1, max length 42): The account's IBAN, of the route's country; its check digits must be valid.
           - `bankId` (string, optional, min length 1, max length 40): The bank, by its bankId from GET /v1/routes/{id}/payout-banks. Required on sa_bank_payout and eg_bank_payout, absent on the others.
@@ -11576,7 +11583,7 @@ Type: any of: object | object | object | object | object
           - `phoneNumber` (string, optional, min length 1, max length 24): The holder's phone number in international format. Required on cr_bank_payout, absent on the others.
           - `taxId` (string, optional, min length 1, max length 24): The company's tax id (Costa Rica's cédula jurídica), 4 to 20 letters or digits. Required on cr_bank_payout, absent on the others.
           - No other fields are allowed.
-        - Variant 14: object
+        - Variant 15: object
           - `type` (string, required, one of `mobile_wallet`)
           - `bankId` (string, required, min length 1, max length 40): The wallet provider, by its bankId (`ewl_...`) from GET /v1/routes/{id}/payout-banks.
           - `phoneNumber` (string, required, min length 1, max length 24): The wallet's phone number in international format, such as +8801712345678.
