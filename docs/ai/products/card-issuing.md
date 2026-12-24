@@ -127,3 +127,5 @@ merchant's name and country, and a `declineReason` for a declined payment. The
   names unchanged, and a selfie taken on a phone. A renamed file is refused. Ask Rheon for the
   test documents.
 - You cannot trigger a test card payment yourself yet. Ask Rheon to send one to your test card.
+- Card limits are not available in the sandbox right now: `GET` and `PATCH /v1/cards/{id}/limits`
+  answer an error until the card provider fixes it.
