@@ -2484,6 +2484,9 @@ reusable account in naira or Australian dollars:
 
 A company gets neither. A test deposit takes `currency` "NGN" or "AUD".
 
+AUD accounts end on 7 January 2027: from then on none can be opened, open ones close, and
+later payments to them are returned. AUD bank payouts keep working.
+
 **USD, for a person.** In the sandbox, a verified person can also have their own US account for
 ACH and wire, US residents included: a route with `paymentMethod` `us_bank_transfer` gives
 `receivingDetails` with `schema` "bank_us", `accountNumber`, "routingNumberAch",
@@ -2865,6 +2868,7 @@ identity target's provider to allow it another currency. Four currencies can be 
 - `AUD`, for a verified person. It opens the person's AUD virtual account (BSB and account
   number). The provider asks for the address's state; it approves only when the person's
   identity check holds an ID document.
+  AUD accounts end on 7 January 2027, see [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md).
 
 The provider may ask for more information first. A person gives it through the API, as
 [data requests](#a-persons-questions-data-requests); a company's representative gives it on the
@@ -3799,8 +3803,8 @@ told, get no native Google Pay quote: the answer is `400 no_route` with `details
 `not_available_for_user`, and nothing is stored. Offer such a user another route from your
 config. When the reason is the user's country and your card route can serve that user,
 `details.alternativeProduct` is `card_onramp`: card checkout, see
-[Pay by card](https://docs.rheon.io/integration/ai/products/card-checkout.md). A card route on the card API serves no user in the EEA or
-the UK, so no alternative is named on it for those users. A route's own `blockedCountries` apply
+[Pay by card](https://docs.rheon.io/integration/ai/products/card-checkout.md). Rheon offers no card route on the card API to users in the
+EEA, the UK or the US, so no alternative is named on it for those users. A route's own `blockedCountries` apply
 as for native Apple Pay.
 
 A billing address in the EEA or the UK is refused at payment, before anything is sent to the
@@ -3860,9 +3864,9 @@ link opens changes:
 
 ### Who the card API serves
 
-The card API serves users outside the EEA and the UK only, judged by the `country` and `userIp`
-you send with the quote. A user whose country of residence or IP location is in the EEA or the UK,
-or whose country cannot be told, gets `400 no_route` with `details.reason`
+Rheon offers the card API to users outside the EEA, the UK and the US only, judged by the
+`country` and `userIp` you send with the quote. A user whose country of residence or IP location is in the EEA,
+the UK or the US, or whose country cannot be told, gets `400 no_route` with `details.reason`
 `not_available_for_user`, and nothing is stored.
 
 ### KYC stays on your side
@@ -3873,6 +3877,12 @@ provider once, on the user's first card quote, so the user is not verified again
 [A share token kept for Apple Pay](#a-share-token-kept-for-apple-pay-on-request). Rheon
 switches this hand-over on per route. A share the provider fails answers
 `400 no_route` with `partnerCode` `provider_kyc_failed`, and nothing is priced.
+
+The card form needs the user's first and last name. For a customer Rheon has no name for,
+`GET /v1/routes/{id}/readiness` and the quote answer `action_required` with `nextAction.type`
+`provide_share_token` and `contact.firstName` and `contact.lastName` in `missing` (the quote as
+`422 identity_required`), and nothing is priced. Send the share token with `contact`, as in
+[Send a share token](https://docs.rheon.io/integration/ai/integration/share-token.md), then quote again.
 
 ### When the card form does not open
 
@@ -6427,7 +6437,7 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 | Apple Pay, hosted page, buy | EUR or USD | USDT on `ethereum-sepolia` | Where the provider takes it | Sandbox |
 | Apple Pay, hosted page, buy | EUR | USDC on `solana` | Where the provider takes it | Production |
 | `google_pay_onramp`, `google_pay`, buy | USD | USDT on `ethereum-sepolia` | Outside the EEA, UK and US | Sandbox |
-| `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA and UK | Sandbox |
+| `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA, UK and US | Sandbox |
 | `card_offramp`, `card_payout`, sell | USDT on `ethereum-sepolia` | EUR, to a Visa or Mastercard | Outside the EEA, UK and US | Sandbox |
 
 ## Cross-chain transfers
@@ -19178,6 +19188,15 @@ Type: object
   - `arrivedAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
   - No other fields are allowed.
 - `endReason` (string, required, nullable, one of `no_quote`, `selection_failed`, `not_recovered`, `abandoned`, `plan_expired`, `submission_rejected`, `source_failed`, `price_changed`): Set when the transfer ended without a delivery: `no_quote` (no provider priced it), `selection_failed` (no provider confirmed an executable quote), `not_recovered` (a provider's answer was lost and could not be found again), `abandoned` (the request stopped before a plan was returned), `plan_expired` (the plan's time ran out before the wallet's submission), `submission_rejected` (the provider refused the signed order), `source_failed` (the source transaction failed on its chain: nothing left the wallet), `price_changed` (the provider's executable price fell more than 0.3% below its estimate, also when asked again: show the user the new price, then create a new transfer). Nothing was signed in the first four or in `price_changed`. Create a new transfer.
+- `providerMinSourceAmount` (object, optional, nullable)
+  - `amount` (string, required, pattern `^-?\d+(\.\d+)?$`)
+  - `asset` (object, required)
+    - `code` (string, required, min length 1)
+    - `chain` (string, optional, min length 1)
+    - `contract` (string, optional, min length 1)
+    - No other fields are allowed.
+  - No other fields are allowed.
+- `amountBelowProviderMinimum` (boolean, optional)
 - `finalitySeconds` (integer, optional, nullable, min 0, max 9007199254740991)
 - `nextAction` (string, required, one of `sign_and_submit`, `wait`, `create_new_transfer`, `none`)
 - `createdAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)

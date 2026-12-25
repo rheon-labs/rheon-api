@@ -79,7 +79,7 @@
               "page": "products/google-pay",
               "says": [
                 "Users whose country of residence or IP location is in the EEA, the UK or the US, or cannot be told, get no native Google Pay quote",
-                "A card route on the card API serves no user in the EEA or the UK, so no alternative is named on it for those users."
+                "Rheon offers no card route on the card API to users in the EEA, the UK or the US, so no alternative is named on it for those users."
               ]
             }
           ]
@@ -140,18 +140,19 @@
         "variant": "the card API",
         "refusedRegions": [
           "EEA",
-          "UK"
+          "UK",
+          "US"
         ],
         "unknownCountry": "refused",
-        "source": "The provider, 21 December 2026: the card API serves no EEA or UK user.",
+        "source": "The provider, 21 December 2026: the card API serves no EEA or UK user. The US: Rheon's own precaution since one sandbox payment from a US IP was cancelled (24 December 2026); not confirmed for production.",
         "docs": {
-          "cell": "the card API outside the EEA and UK",
+          "cell": "the card API outside the EEA, UK and US",
           "pages": [
             {
               "page": "products/card-checkout",
               "says": [
-                "The card API serves users outside the EEA and the UK only",
-                "A user whose country of residence or IP location is in the EEA or the UK, or whose country cannot be told, gets `400 no_route`"
+                "Rheon offers the card API to users outside the EEA, the UK and the US only",
+                "A user whose country of residence or IP location is in the EEA, the UK or the US, or whose country cannot be told, gets `400 no_route`"
               ]
             }
           ]
@@ -187,7 +188,8 @@
           "RO",
           "SE",
           "SI",
-          "SK"
+          "SK",
+          "US"
         ]
       },
       {
@@ -22463,6 +22465,45 @@
               "price_changed"
             ],
             "description": "Set when the transfer ended without a delivery: `no_quote` (no provider priced it), `selection_failed` (no provider confirmed an executable quote), `not_recovered` (a provider's answer was lost and could not be found again), `abandoned` (the request stopped before a plan was returned), `plan_expired` (the plan's time ran out before the wallet's submission), `submission_rejected` (the provider refused the signed order), `source_failed` (the source transaction failed on its chain: nothing left the wallet), `price_changed` (the provider's executable price fell more than 0.3% below its estimate, also when asked again: show the user the new price, then create a new transfer). Nothing was signed in the first four or in `price_changed`. Create a new transfer."
+          },
+          "providerMinSourceAmount": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "string",
+                "pattern": "^-?\\d+(\\.\\d+)?$"
+              },
+              "asset": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "chain": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "contract": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "amount",
+              "asset"
+            ],
+            "additionalProperties": false
+          },
+          "amountBelowProviderMinimum": {
+            "type": "boolean"
           },
           "finalitySeconds": {
             "nullable": true,

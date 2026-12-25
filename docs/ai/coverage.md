@@ -149,7 +149,7 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 | Apple Pay, hosted page, buy | EUR or USD | USDT on `ethereum-sepolia` | Where the provider takes it | Sandbox |
 | Apple Pay, hosted page, buy | EUR | USDC on `solana` | Where the provider takes it | Production |
 | `google_pay_onramp`, `google_pay`, buy | USD | USDT on `ethereum-sepolia` | Outside the EEA, UK and US | Sandbox |
-| `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA and UK | Sandbox |
+| `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA, UK and US | Sandbox |
 | `card_offramp`, `card_payout`, sell | USDT on `ethereum-sepolia` | EUR, to a Visa or Mastercard | Outside the EEA, UK and US | Sandbox |
 
 ## Cross-chain transfers

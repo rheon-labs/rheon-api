@@ -169,8 +169,8 @@ told, get no native Google Pay quote: the answer is `400 no_route` with `details
 `not_available_for_user`, and nothing is stored. Offer such a user another route from your
 config. When the reason is the user's country and your card route can serve that user,
 `details.alternativeProduct` is `card_onramp`: card checkout, see
-[Pay by card](https://docs.rheon.io/integration/ai/products/card-checkout.md). A card route on the card API serves no user in the EEA or
-the UK, so no alternative is named on it for those users. A route's own `blockedCountries` apply
+[Pay by card](https://docs.rheon.io/integration/ai/products/card-checkout.md). Rheon offers no card route on the card API to users in the
+EEA, the UK or the US, so no alternative is named on it for those users. A route's own `blockedCountries` apply
 as for native Apple Pay.
 
 A billing address in the EEA or the UK is refused at payment, before anything is sent to the

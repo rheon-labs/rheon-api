@@ -24,6 +24,7 @@ identity target's provider to allow it another currency. Four currencies can be 
 - `AUD`, for a verified person. It opens the person's AUD virtual account (BSB and account
   number). The provider asks for the address's state; it approves only when the person's
   identity check holds an ID document.
+  AUD accounts end on 7 January 2027, see [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md).
 
 The provider may ask for more information first. A person gives it through the API, as
 [data requests](#a-persons-questions-data-requests); a company's representative gives it on the

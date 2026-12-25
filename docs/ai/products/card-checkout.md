@@ -40,9 +40,9 @@ link opens changes:
 
 ### Who the card API serves
 
-The card API serves users outside the EEA and the UK only, judged by the `country` and `userIp`
-you send with the quote. A user whose country of residence or IP location is in the EEA or the UK,
-or whose country cannot be told, gets `400 no_route` with `details.reason`
+Rheon offers the card API to users outside the EEA, the UK and the US only, judged by the
+`country` and `userIp` you send with the quote. A user whose country of residence or IP location is in the EEA,
+the UK or the US, or whose country cannot be told, gets `400 no_route` with `details.reason`
 `not_available_for_user`, and nothing is stored.
 
 ### KYC stays on your side
@@ -53,6 +53,12 @@ provider once, on the user's first card quote, so the user is not verified again
 [A share token kept for Apple Pay](#a-share-token-kept-for-apple-pay-on-request). Rheon
 switches this hand-over on per route. A share the provider fails answers
 `400 no_route` with `partnerCode` `provider_kyc_failed`, and nothing is priced.
+
+The card form needs the user's first and last name. For a customer Rheon has no name for,
+`GET /v1/routes/{id}/readiness` and the quote answer `action_required` with `nextAction.type`
+`provide_share_token` and `contact.firstName` and `contact.lastName` in `missing` (the quote as
+`422 identity_required`), and nothing is priced. Send the share token with `contact`, as in
+[Send a share token](https://docs.rheon.io/integration/ai/integration/share-token.md), then quote again.
 
 ### When the card form does not open
 

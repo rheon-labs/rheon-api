@@ -98,6 +98,9 @@ reusable account in naira or Australian dollars:
 
 A company gets neither. A test deposit takes `currency` "NGN" or "AUD".
 
+AUD accounts end on 7 January 2027: from then on none can be opened, open ones close, and
+later payments to them are returned. AUD bank payouts keep working.
+
 **USD, for a person.** In the sandbox, a verified person can also have their own US account for
 ACH and wire, US residents included: a route with `paymentMethod` `us_bank_transfer` gives
 `receivingDetails` with `schema` "bank_us", `accountNumber`, "routingNumberAch",

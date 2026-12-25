@@ -12729,6 +12729,15 @@ Type: object
   - `arrivedAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
   - No other fields are allowed.
 - `endReason` (string, required, nullable, one of `no_quote`, `selection_failed`, `not_recovered`, `abandoned`, `plan_expired`, `submission_rejected`, `source_failed`, `price_changed`): Set when the transfer ended without a delivery: `no_quote` (no provider priced it), `selection_failed` (no provider confirmed an executable quote), `not_recovered` (a provider's answer was lost and could not be found again), `abandoned` (the request stopped before a plan was returned), `plan_expired` (the plan's time ran out before the wallet's submission), `submission_rejected` (the provider refused the signed order), `source_failed` (the source transaction failed on its chain: nothing left the wallet), `price_changed` (the provider's executable price fell more than 0.3% below its estimate, also when asked again: show the user the new price, then create a new transfer). Nothing was signed in the first four or in `price_changed`. Create a new transfer.
+- `providerMinSourceAmount` (object, optional, nullable)
+  - `amount` (string, required, pattern `^-?\d+(\.\d+)?$`)
+  - `asset` (object, required)
+    - `code` (string, required, min length 1)
+    - `chain` (string, optional, min length 1)
+    - `contract` (string, optional, min length 1)
+    - No other fields are allowed.
+  - No other fields are allowed.
+- `amountBelowProviderMinimum` (boolean, optional)
 - `finalitySeconds` (integer, optional, nullable, min 0, max 9007199254740991)
 - `nextAction` (string, required, one of `sign_and_submit`, `wait`, `create_new_transfer`, `none`)
 - `createdAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
