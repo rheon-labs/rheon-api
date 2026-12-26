@@ -21,10 +21,10 @@ identity target's provider to allow it another currency. Four currencies can be 
 - `BRL`, for a verified person or company. It opens the BRL routes of the
   [bank on-ramp](https://docs.rheon.io/integration/ai/products/bank-onramp.md) and the [bank off-ramp](https://docs.rheon.io/integration/ai/products/bank-offramp.md) (Pix) for
   that customer. The provider asks for an ID document, a phone number and an address.
-- `AUD`, for a verified person. It opens the person's AUD virtual account (BSB and account
-  number). The provider asks for the address's state; it approves only when the person's
-  identity check holds an ID document.
-  AUD accounts end on 7 January 2027, see [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md).
+- `AUD`, for a verified person. The provider asks for the address's state; it approves only
+  when the person's identity check holds an ID document. AUD virtual accounts are no longer
+  offered (the provider ends them on 7 January 2027), so approval opens no account, see
+  [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md).
 
 The provider may ask for more information first. A person gives it through the API, as
 [data requests](#a-persons-questions-data-requests); a company's representative gives it on the
@@ -85,7 +85,7 @@ Read `GET /v1/customers/{id}`. Its `currencyAccess` holds one entry per target a
 | `requesting` | Rheon is asking the provider. | Wait. |
 | `action_required` | The provider needs more information about the customer. | A person: answer its open data requests. A company: send whoever gives it to each `providerPages[].url`. |
 | `in_review` | The provider reviews it. | Wait. |
-| `approved` | The provider allows the currency. | Open the [virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md) (`USD`, `GBP`, `AUD`), or use the BRL routes (`BRL`). Approval opens no account by itself. |
+| `approved` | The provider allows the currency. | Open the [virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md) (`USD`, `GBP`), or use the BRL routes (`BRL`). Approval opens no account by itself. |
 | `not_approved` | The provider declined. It is final. | Nothing. |
 | `needs_support` | The provider could not process it. | Contact [support](https://docs.rheon.io/integration/ai/integration/support.md). |
 

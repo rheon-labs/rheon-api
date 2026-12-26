@@ -212,6 +212,12 @@ itself, about every minute, so the read never calls a provider.
   `source_failed` (the source transaction failed on its chain: nothing left the wallet) or
   `price_changed` (the provider's executable price fell below its estimate: show your user the
   new price). `nextAction` `create_new_transfer` tells you to start again.
+- With `endReason` `no_quote`, `amountBelowProviderMinimum` is true when the amount itself was
+  the reason: every provider that refused it said it is below its own minimum. Tell your user the
+  amount is too small for this route. `providerMinSourceAmount` then holds the smallest source
+  amount those providers named (null when not every one named it). Show it as the route's minimum,
+  but the providers' minimums move with network fees, so a new transfer at that amount may still
+  be refused. Answers before 25 December 2026 leave both fields out.
 - `submission.blockTime` and `delivery.blockTime` are the two transactions' times as their
   chains date them, set once the transfer completes. Show a duration only when both are set.
 - Some destinations credit the money in a separate ledger after the chain transaction, such as

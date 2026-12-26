@@ -82,24 +82,17 @@ Each needs the company's approved access to that currency first, see
 `403 permission_denied` with `details.reason` `currency_access_required` and the `currency`, and
 nothing is created. A test deposit takes `currency` "GBP" or "USD".
 
-**NGN and AUD, for a person.** In the sandbox, a verified person can also have their own
-reusable account in naira or Australian dollars:
+**NGN, for a person.** In the sandbox, a verified person can also have their own reusable
+account in naira: a route with `paymentMethod` `ng_bank_transfer` (NGN) gives a Nigerian account.
+`receivingDetails` are `schema` "bank_africa", `accountNumber`, "bankName" and, when the
+provider names one, `accountHolder`. It is only for a person resident in Nigeria whose identity
+check at the provider carried their BVN (the provider asks for it when the person's country is
+Nigeria). For anyone else the provider refuses it and the account ends `inactive`. A company
+does not get it. A test deposit takes `currency` "NGN".
 
-- A route with `paymentMethod` `ng_bank_transfer` (NGN) gives a Nigerian account:
-  `receivingDetails` are `schema` "bank_africa", `accountNumber`, "bankName" and, when the
-  provider names one, `accountHolder`. It is only for a person resident in Nigeria whose identity
-  check at the provider carried their BVN (the provider asks for it when the person's country is
-  Nigeria). For anyone else the provider refuses it and the account ends `inactive`.
-- A route with `paymentMethod` `au_bank_transfer` (AUD) gives an Australian account:
-  `receivingDetails` are `schema` "bank_au", "bsb", `accountNumber`, "bankName" and
-  `accountHolder`. It needs the person's approved `AUD` access first, see
-  [Currency access](https://docs.rheon.io/integration/ai/products/currency-access.md); without it, `POST /v1/virtual-accounts` answers
-  `403 permission_denied` with `details.reason` `currency_access_required`.
-
-A company gets neither. A test deposit takes `currency` "NGN" or "AUD".
-
-AUD accounts end on 7 January 2027: from then on none can be opened, open ones close, and
-later payments to them are returned. AUD bank payouts keep working.
+**AUD accounts are no longer offered.** The provider ends AUD virtual accounts on 7 January 2027,
+so Rheon no longer lists, prices or pays a route with `paymentMethod` `au_bank_transfer`, in the
+sandbox or in production. AUD bank payouts keep working.
 
 **USD, for a person.** In the sandbox, a verified person can also have their own US account for
 ACH and wire, US residents included: a route with `paymentMethod` `us_bank_transfer` gives

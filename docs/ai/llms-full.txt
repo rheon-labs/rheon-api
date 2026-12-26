@@ -2468,24 +2468,17 @@ Each needs the company's approved access to that currency first, see
 `403 permission_denied` with `details.reason` `currency_access_required` and the `currency`, and
 nothing is created. A test deposit takes `currency` "GBP" or "USD".
 
-**NGN and AUD, for a person.** In the sandbox, a verified person can also have their own
-reusable account in naira or Australian dollars:
+**NGN, for a person.** In the sandbox, a verified person can also have their own reusable
+account in naira: a route with `paymentMethod` `ng_bank_transfer` (NGN) gives a Nigerian account.
+`receivingDetails` are `schema` "bank_africa", `accountNumber`, "bankName" and, when the
+provider names one, `accountHolder`. It is only for a person resident in Nigeria whose identity
+check at the provider carried their BVN (the provider asks for it when the person's country is
+Nigeria). For anyone else the provider refuses it and the account ends `inactive`. A company
+does not get it. A test deposit takes `currency` "NGN".
 
-- A route with `paymentMethod` `ng_bank_transfer` (NGN) gives a Nigerian account:
-  `receivingDetails` are `schema` "bank_africa", `accountNumber`, "bankName" and, when the
-  provider names one, `accountHolder`. It is only for a person resident in Nigeria whose identity
-  check at the provider carried their BVN (the provider asks for it when the person's country is
-  Nigeria). For anyone else the provider refuses it and the account ends `inactive`.
-- A route with `paymentMethod` `au_bank_transfer` (AUD) gives an Australian account:
-  `receivingDetails` are `schema` "bank_au", "bsb", `accountNumber`, "bankName" and
-  `accountHolder`. It needs the person's approved `AUD` access first, see
-  [Currency access](https://docs.rheon.io/integration/ai/products/currency-access.md); without it, `POST /v1/virtual-accounts` answers
-  `403 permission_denied` with `details.reason` `currency_access_required`.
-
-A company gets neither. A test deposit takes `currency` "NGN" or "AUD".
-
-AUD accounts end on 7 January 2027: from then on none can be opened, open ones close, and
-later payments to them are returned. AUD bank payouts keep working.
+**AUD accounts are no longer offered.** The provider ends AUD virtual accounts on 7 January 2027,
+so Rheon no longer lists, prices or pays a route with `paymentMethod` `au_bank_transfer`, in the
+sandbox or in production. AUD bank payouts keep working.
 
 **USD, for a person.** In the sandbox, a verified person can also have their own US account for
 ACH and wire, US residents included: a route with `paymentMethod` `us_bank_transfer` gives
@@ -2865,10 +2858,10 @@ identity target's provider to allow it another currency. Four currencies can be 
 - `BRL`, for a verified person or company. It opens the BRL routes of the
   [bank on-ramp](https://docs.rheon.io/integration/ai/products/bank-onramp.md) and the [bank off-ramp](https://docs.rheon.io/integration/ai/products/bank-offramp.md) (Pix) for
   that customer. The provider asks for an ID document, a phone number and an address.
-- `AUD`, for a verified person. It opens the person's AUD virtual account (BSB and account
-  number). The provider asks for the address's state; it approves only when the person's
-  identity check holds an ID document.
-  AUD accounts end on 7 January 2027, see [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md).
+- `AUD`, for a verified person. The provider asks for the address's state; it approves only
+  when the person's identity check holds an ID document. AUD virtual accounts are no longer
+  offered (the provider ends them on 7 January 2027), so approval opens no account, see
+  [Virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md).
 
 The provider may ask for more information first. A person gives it through the API, as
 [data requests](#a-persons-questions-data-requests); a company's representative gives it on the
@@ -2929,7 +2922,7 @@ Read `GET /v1/customers/{id}`. Its `currencyAccess` holds one entry per target a
 | `requesting` | Rheon is asking the provider. | Wait. |
 | `action_required` | The provider needs more information about the customer. | A person: answer its open data requests. A company: send whoever gives it to each `providerPages[].url`. |
 | `in_review` | The provider reviews it. | Wait. |
-| `approved` | The provider allows the currency. | Open the [virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md) (`USD`, `GBP`, `AUD`), or use the BRL routes (`BRL`). Approval opens no account by itself. |
+| `approved` | The provider allows the currency. | Open the [virtual account](https://docs.rheon.io/integration/ai/products/virtual-account.md) (`USD`, `GBP`), or use the BRL routes (`BRL`). Approval opens no account by itself. |
 | `not_approved` | The provider declined. It is final. | Nothing. |
 | `needs_support` | The provider could not process it. | Contact [support](https://docs.rheon.io/integration/ai/integration/support.md). |
 
@@ -4874,6 +4867,12 @@ itself, about every minute, so the read never calls a provider.
   `source_failed` (the source transaction failed on its chain: nothing left the wallet) or
   `price_changed` (the provider's executable price fell below its estimate: show your user the
   new price). `nextAction` `create_new_transfer` tells you to start again.
+- With `endReason` `no_quote`, `amountBelowProviderMinimum` is true when the amount itself was
+  the reason: every provider that refused it said it is below its own minimum. Tell your user the
+  amount is too small for this route. `providerMinSourceAmount` then holds the smallest source
+  amount those providers named (null when not every one named it). Show it as the route's minimum,
+  but the providers' minimums move with network fees, so a new transfer at that amount may still
+  be refused. Answers before 25 December 2026 leave both fields out.
 - `submission.blockTime` and `delivery.blockTime` are the two transactions' times as their
   chains date them, set once the transfer completes. Show a duration only when both are set.
 - Some destinations credit the money in a separate ledger after the chain transaction, such as
