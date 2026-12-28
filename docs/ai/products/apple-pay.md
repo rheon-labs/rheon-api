@@ -95,6 +95,13 @@ the user pays. A native Apple Pay quote is valid for a few minutes only, until i
 show the sheet right after it. Keep the `userIp` you sent: the token must come with the same
 address.
 
+A user in the US needs one more step on a route with
+[KYC before the payment](https://docs.rheon.io/integration/ai/products/apple-pay.md#routes-with-kyc-before-the-payment). Unless they
+are fully verified, the quote is not priced: it asks for their SSN (`422 identity_required` with
+`provide_ssn`, on a route with [SSN light KYC](https://docs.rheon.io/integration/ai/products/apple-pay.md#us-users-ssn-light-kyc)), or
+without SSN light KYC it answers `contact_support`. The examples on this page use a US user. Ask Rheon
+whether your route has these settings: your config does not show them.
+
 **2. Create the transaction** from the quote, with the user's email again. There is no amount
 and no wallet: the quote fixed them.
 

@@ -63,14 +63,17 @@ A fixed route answers these two reads with `404 not_found`, like an id your key 
 To let your user pick the fastest or the cheapest way, read every provider's price first:
 
 ```http
-GET /v1/bridge/routes/{routeId}/quotes?fromCode=USDC&fromChain=base-sepolia&toCode=USDC&toChain=ethereum-sepolia&sourceAmount=25.00
+GET /v1/bridge/routes/{routeId}/quotes?fromCode=USDC&fromChain=base-sepolia&fromContract=0x036CbD53842c5426634e7929541eC2318f3dCF7e&toCode=USDC&toChain=ethereum-sepolia&toContract=0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238&sourceAmount=25.00
 Source-Address: <the user's wallet that sends>
 Destination-Address: <the wallet that receives>
 ```
 
 The two wallets go in the `Source-Address` and `Destination-Address` headers, never in the URL
-(a wallet in the URL answers `400 invalid_request` with `details.reason` `address_in_url`). On an
-open route add `fromContract` and `toContract`.
+(a wallet in the URL answers `400 invalid_request` with `details.reason` `address_in_url`). Send
+`fromContract` and `toContract` too, on every route: on a fixed route, the `contract` of its `from`
+and `to` exactly as your config gives them. A test network can carry two tokens with the same
+symbol, so without the contract the read can name another token than the route's and answer
+`400 invalid_request` with `asset_mismatch`.
 
 The answer lists the providers that priced the transfer, best first by `preference` (absent: the
 route's `defaultPolicy`), in `routes`, with `recommended` the first. `routes` holds at most 11
@@ -100,8 +103,8 @@ Idempotency-Key: 3f6a2c1e-8b7d-4e2a-9c5f-1a2b3c4d5e6f
 ```json
 {
   "routeId": "rte_01m8bridge0000000000000000",
-  "from": { "code": "USDC", "chain": "base-sepolia" },
-  "to": { "code": "USDC", "chain": "ethereum-sepolia" },
+  "from": { "code": "USDC", "chain": "base-sepolia", "contract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e" },
+  "to": { "code": "USDC", "chain": "ethereum-sepolia", "contract": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238" },
   "sourceAmount": "25.00",
   "sourceAddress": "<the user's wallet that sends>",
   "destinationAddress": "<the wallet that receives>",
@@ -229,7 +232,7 @@ itself, about every minute, so the read never calls a provider.
 | Answer | Why | What to do |
 | --- | --- | --- |
 | `400 invalid_request`, `pair_not_offered` | Not two tokens on two of the route's chains. | Pick another token or chain. |
-| `400 invalid_request`, `asset_mismatch` | `from` or `to` is not the fixed route's token. | Send the route's own tokens. |
+| `400 invalid_request`, `asset_mismatch` | `from` or `to` is not the fixed route's token, often a missing `contract`. | Send the route's own tokens, with their `contract` from your config. |
 | `400 invalid_request`, `invalid_address` | A wallet is not an address on its chain. | Send an address of that chain. |
 | `400 invalid_request`, `address_in_url` | A wallet was sent in the URL of the quotes read. | Send it in the headers. |
 | `403 execution_capped`, `amount_outside_limits` or `daily_limit_reached` | Outside the route's limits, or its daily limit is used up. | Change the amount, or wait for `resetsAt`. |
