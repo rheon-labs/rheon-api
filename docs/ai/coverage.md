@@ -9,7 +9,7 @@ partner, so what your key may use is always what `GET /v1/config` reports, under
 
 > **Note:** **In production:** native Apple Pay (USD to USDC on `solana`), Apple Pay on Rheon's hosted
 > payment page (EUR to USDC on `solana`), cross-chain transfers and the
-> [bank routes in production](#bank-routes-in-production) (to and from USDC on `solana`). Every
+> [bank routes in production](#bank-routes-in-production) (from USDC on `solana`). Every
 > other route on this page, which is every other bank route, card checkout, card cash-out and native
 > Google Pay, runs in the sandbox only.
 
@@ -109,26 +109,14 @@ customer first, see [Currency access](https://docs.rheon.io/integration/ai/produ
 
 ## Bank routes in production
 
-These bank routes also run in production, with USDC on `solana`. Every other bank route runs in
-the sandbox only.
+These bank routes also run in production, with USDC on `solana`. Rheon adds more bank routes to
+production one at a time, once each is proven there. Every other bank route runs in the sandbox
+only.
 
 | `product` | Buy or sell | Fiat | Crypto | `paymentMethod` | Countries |
 | --- | --- | --- | --- | --- | --- |
-| `bank_onramp` | Buy | EUR | USDC on `solana` | `sepa_bank_transfer` | SEPA countries |
-| `virtual_account` | Buy | EUR | USDC on `solana` | `sepa_bank_transfer` | SEPA countries |
 | `bank_offramp` | Sell | EUR | USDC on `solana` | `sepa_payout` | SEPA countries |
-| `bank_onramp` | Buy | GBP | USDC on `solana` | `faster_payments_transfer` | United Kingdom |
-| `bank_offramp` | Sell | GBP | USDC on `solana` | `faster_payments_payout` | United Kingdom |
-| `virtual_account` | Buy | USD | USDC on `solana` | `us_bank_transfer` | United States, a company's own account (ACH and wire) |
 | `bank_offramp` | Sell | USD | USDC on `solana` | `ach_payout` | United States |
-| `bank_offramp` | Sell | USD | USDC on `solana` | `wire_payout` | United States |
-| `bank_offramp` | Sell | USD | USDC on `solana` | `swift_payout` | Any country, to a bank reached by SWIFT |
-| `bank_offramp` | Sell | MXN | USDC on `solana` | `spei_payout` | Mexico |
-| `bank_offramp` | Sell | BRL | USDC on `solana` | `pix_payout` | Brazil |
-| `bank_offramp` | Sell | AED | USDC on `solana` | `uae_bank_payout` | United Arab Emirates |
-| `bank_offramp` | Sell | DKK | USDC on `solana` | `dk_bank_payout` | Denmark, to a local IBAN |
-| `bank_offramp` | Sell | NOK | USDC on `solana` | `no_bank_payout` | Norway, to a local IBAN |
-| `bank_offramp` | Sell | PHP | USDC on `solana` | `ph_bank_payout` | Philippines, to a bank account |
 
 ## Cards, Apple Pay and Google Pay
 

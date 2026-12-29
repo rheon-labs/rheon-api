@@ -3852,8 +3852,8 @@ link opens changes:
   user. It stays `indicative` `true`.
 - **The transaction** (`POST /v1/transactions`, step 2) answers `201` `action_required` with
   `instructions.type` `open_url` and `purpose` `card_checkout`, as below. Before it answers, Rheon
-  signs the user in at the provider with the quote's `email` and the customer's first and last
-  name, so the link is ready to use.
+  signs the user in at the provider with the quote's `email`, and with the customer's first and
+  last name when the provider has not verified the user yet, so the link is ready to use.
 - **The link** opens a card form that asks for the card details and, when the bank needs it,
   3D Secure. It asks for no email code, no name or birth date and no identity documents. Open it
   before `instructions.expiresAt`: it works for one hour and once.
@@ -3878,7 +3878,8 @@ provider once, on the user's first card quote, so the user is not verified again
 switches this hand-over on per route. A share the provider fails answers
 `400 no_route` with `partnerCode` `provider_kyc_failed`, and nothing is priced.
 
-The card form needs the user's first and last name. For a customer Rheon has no name for,
+The card form needs the user's first and last name, unless the provider has already verified
+the user. For a customer the provider has not verified and Rheon has no name for,
 `GET /v1/routes/{id}/readiness` and the quote answer `action_required` with `nextAction.type`
 `provide_share_token` and `contact.firstName` and `contact.lastName` in `missing` (the quote as
 `422 identity_required`), and nothing is priced. Send the share token with `contact`, as in
@@ -4997,21 +4998,32 @@ seconds; `GET /v1/cards/{id}` and the `card.updated` webhook show it, with the c
 | `closed` | closed for good |
 | `failed` | it could not be issued |
 
-`GET /v1/cards?customerId=...&routeId=...` lists a customer's cards, newest first.
+`GET /v1/cards?customerId=...` lists a customer's cards on every card route, newest first. Each
+card names its `routeId`.
 
 ## 5. Manage the card
 
 - **Card details.** `POST /v1/cards/{id}/details-page` returns the `url` of the provider's own
-  short-lived, single-use page with the full card number. Open it at once. The card number never
-  passes through Rheon or your backend.
+  page with the full card number. The card number never passes through Rheon or your backend.
+  - Each link opens the page once and expires after 10 minutes if unused. A new link does not
+    cancel an earlier one. Request one each time you show the details, and never store it.
+  - Before the details show, the cardholder confirms with a passkey or a six-digit security code.
+    The first time, they pass a face check on the page and set one up. On a new device without
+    their passkey, they pass the face check again or use their code.
+  - In a mobile app, the page opens in a web view. Allow camera access, since the face check
+    needs it.
+  - Details hide after 1 minute without activity, and the cardholder confirms again after 15
+    minutes.
 - **Freeze and unfreeze.** `POST /v1/cards/{id}/freeze` and `/unfreeze`.
 - **Replace.** `POST /v1/cards/{id}/replace` closes the card and issues a new one: `keepNumber`
   `true` keeps the card number, `false` issues a new one.
 - **Close.** `POST /v1/cards/{id}/close` closes it for good.
-- **Limits.** `GET /v1/cards/{id}/limits` shows the provider's limits, yours and the ones in
-  effect (the strictest). `PATCH /v1/cards/{id}/limits` sets yours per `scope` (`all`,
-  `purchases`, `cash_withdrawals`) and `period` (`per_payment`, `day`, `month`), in the card's
-  currency; `amount` `0` forbids it and `null` removes your limit.
+- **Limits.** `GET /v1/cards/{id}/limits` shows your limits and the ones in effect (the
+  strictest of yours and any the cardholder set). `PATCH /v1/cards/{id}/limits` sets yours per
+  `scope` (`all`, `purchases`, `cash_withdrawals`) and `period` (`per_payment`, `day`, `month`), in
+  the card's currency; `amount` `0` forbids it and `null` removes your limit. `per_payment` is
+  available for `all` only; `purchases` or `cash_withdrawals` with `per_payment` is refused.
+  `provider` is an empty list: the card provider reports no limits of its own.
 
 ## 6. Card payments
 
@@ -5025,15 +5037,14 @@ merchant's name and country, and a `declineReason` for a declined payment. The
 ## In the sandbox
 
 - The sandbox cards spend test USDC on Arbitrum Sepolia (chain `421614`):
-  `GET /v1/card-routes/{id}/spending-approval` names its contract. Anyone can mint it to a test
-  wallet with the token's `mint(address, amount)`. The wallet also needs a little Arbitrum
+  `GET /v1/card-routes/{id}/spending-approval` names its contract. Use that one: the sandbox token
+  differs from the Arbitrum Sepolia USDC that `GET /v1/config` names for the route. Anyone can
+  mint it to a test wallet with the token's `mint(address, amount)`. The wallet also needs a little Arbitrum
   Sepolia ETH for the approval's network fee.
 - The sandbox ID check passes only with the provider's test documents, uploaded with their file
   names unchanged, and a selfie taken on a phone. A renamed file is refused. Ask Rheon for the
   test documents.
 - You cannot trigger a test card payment yourself yet. Ask Rheon to send one to your test card.
-- Card limits are not available in the sandbox right now: `GET` and `PATCH /v1/cards/{id}/limits`
-  answer an error until the card provider fixes it.
 
 # Prepare Apple Pay
 
@@ -6306,7 +6317,7 @@ partner, so what your key may use is always what `GET /v1/config` reports, under
 
 > **Note:** **In production:** native Apple Pay (USD to USDC on `solana`), Apple Pay on Rheon's hosted
 > payment page (EUR to USDC on `solana`), cross-chain transfers and the
-> [bank routes in production](#bank-routes-in-production) (to and from USDC on `solana`). Every
+> [bank routes in production](#bank-routes-in-production) (from USDC on `solana`). Every
 > other route on this page, which is every other bank route, card checkout, card cash-out and native
 > Google Pay, runs in the sandbox only.
 
@@ -6406,26 +6417,14 @@ customer first, see [Currency access](https://docs.rheon.io/integration/ai/produ
 
 ## Bank routes in production
 
-These bank routes also run in production, with USDC on `solana`. Every other bank route runs in
-the sandbox only.
+These bank routes also run in production, with USDC on `solana`. Rheon adds more bank routes to
+production one at a time, once each is proven there. Every other bank route runs in the sandbox
+only.
 
 | `product` | Buy or sell | Fiat | Crypto | `paymentMethod` | Countries |
 | --- | --- | --- | --- | --- | --- |
-| `bank_onramp` | Buy | EUR | USDC on `solana` | `sepa_bank_transfer` | SEPA countries |
-| `virtual_account` | Buy | EUR | USDC on `solana` | `sepa_bank_transfer` | SEPA countries |
 | `bank_offramp` | Sell | EUR | USDC on `solana` | `sepa_payout` | SEPA countries |
-| `bank_onramp` | Buy | GBP | USDC on `solana` | `faster_payments_transfer` | United Kingdom |
-| `bank_offramp` | Sell | GBP | USDC on `solana` | `faster_payments_payout` | United Kingdom |
-| `virtual_account` | Buy | USD | USDC on `solana` | `us_bank_transfer` | United States, a company's own account (ACH and wire) |
 | `bank_offramp` | Sell | USD | USDC on `solana` | `ach_payout` | United States |
-| `bank_offramp` | Sell | USD | USDC on `solana` | `wire_payout` | United States |
-| `bank_offramp` | Sell | USD | USDC on `solana` | `swift_payout` | Any country, to a bank reached by SWIFT |
-| `bank_offramp` | Sell | MXN | USDC on `solana` | `spei_payout` | Mexico |
-| `bank_offramp` | Sell | BRL | USDC on `solana` | `pix_payout` | Brazil |
-| `bank_offramp` | Sell | AED | USDC on `solana` | `uae_bank_payout` | United Arab Emirates |
-| `bank_offramp` | Sell | DKK | USDC on `solana` | `dk_bank_payout` | Denmark, to a local IBAN |
-| `bank_offramp` | Sell | NOK | USDC on `solana` | `no_bank_payout` | Norway, to a local IBAN |
-| `bank_offramp` | Sell | PHP | USDC on `solana` | `ph_bank_payout` | Philippines, to a bank account |
 
 ## Cards, Apple Pay and Google Pay
 

@@ -28,8 +28,8 @@ link opens changes:
   user. It stays `indicative` `true`.
 - **The transaction** (`POST /v1/transactions`, step 2) answers `201` `action_required` with
   `instructions.type` `open_url` and `purpose` `card_checkout`, as below. Before it answers, Rheon
-  signs the user in at the provider with the quote's `email` and the customer's first and last
-  name, so the link is ready to use.
+  signs the user in at the provider with the quote's `email`, and with the customer's first and
+  last name when the provider has not verified the user yet, so the link is ready to use.
 - **The link** opens a card form that asks for the card details and, when the bank needs it,
   3D Secure. It asks for no email code, no name or birth date and no identity documents. Open it
   before `instructions.expiresAt`: it works for one hour and once.
@@ -54,7 +54,8 @@ provider once, on the user's first card quote, so the user is not verified again
 switches this hand-over on per route. A share the provider fails answers
 `400 no_route` with `partnerCode` `provider_kyc_failed`, and nothing is priced.
 
-The card form needs the user's first and last name. For a customer Rheon has no name for,
+The card form needs the user's first and last name, unless the provider has already verified
+the user. For a customer the provider has not verified and Rheon has no name for,
 `GET /v1/routes/{id}/readiness` and the quote answer `action_required` with `nextAction.type`
 `provide_share_token` and `contact.firstName` and `contact.lastName` in `missing` (the quote as
 `422 identity_required`), and nothing is priced. Send the share token with `contact`, as in

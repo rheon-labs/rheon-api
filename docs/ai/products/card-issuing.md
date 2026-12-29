@@ -92,21 +92,32 @@ seconds; `GET /v1/cards/{id}` and the `card.updated` webhook show it, with the c
 | `closed` | closed for good |
 | `failed` | it could not be issued |
 
-`GET /v1/cards?customerId=...&routeId=...` lists a customer's cards, newest first.
+`GET /v1/cards?customerId=...` lists a customer's cards on every card route, newest first. Each
+card names its `routeId`.
 
 ## 5. Manage the card
 
 - **Card details.** `POST /v1/cards/{id}/details-page` returns the `url` of the provider's own
-  short-lived, single-use page with the full card number. Open it at once. The card number never
-  passes through Rheon or your backend.
+  page with the full card number. The card number never passes through Rheon or your backend.
+  - Each link opens the page once and expires after 10 minutes if unused. A new link does not
+    cancel an earlier one. Request one each time you show the details, and never store it.
+  - Before the details show, the cardholder confirms with a passkey or a six-digit security code.
+    The first time, they pass a face check on the page and set one up. On a new device without
+    their passkey, they pass the face check again or use their code.
+  - In a mobile app, the page opens in a web view. Allow camera access, since the face check
+    needs it.
+  - Details hide after 1 minute without activity, and the cardholder confirms again after 15
+    minutes.
 - **Freeze and unfreeze.** `POST /v1/cards/{id}/freeze` and `/unfreeze`.
 - **Replace.** `POST /v1/cards/{id}/replace` closes the card and issues a new one: `keepNumber`
   `true` keeps the card number, `false` issues a new one.
 - **Close.** `POST /v1/cards/{id}/close` closes it for good.
-- **Limits.** `GET /v1/cards/{id}/limits` shows the provider's limits, yours and the ones in
-  effect (the strictest). `PATCH /v1/cards/{id}/limits` sets yours per `scope` (`all`,
-  `purchases`, `cash_withdrawals`) and `period` (`per_payment`, `day`, `month`), in the card's
-  currency; `amount` `0` forbids it and `null` removes your limit.
+- **Limits.** `GET /v1/cards/{id}/limits` shows your limits and the ones in effect (the
+  strictest of yours and any the cardholder set). `PATCH /v1/cards/{id}/limits` sets yours per
+  `scope` (`all`, `purchases`, `cash_withdrawals`) and `period` (`per_payment`, `day`, `month`), in
+  the card's currency; `amount` `0` forbids it and `null` removes your limit. `per_payment` is
+  available for `all` only; `purchases` or `cash_withdrawals` with `per_payment` is refused.
+  `provider` is an empty list: the card provider reports no limits of its own.
 
 ## 6. Card payments
 
@@ -120,12 +131,11 @@ merchant's name and country, and a `declineReason` for a declined payment. The
 ## In the sandbox
 
 - The sandbox cards spend test USDC on Arbitrum Sepolia (chain `421614`):
-  `GET /v1/card-routes/{id}/spending-approval` names its contract. Anyone can mint it to a test
-  wallet with the token's `mint(address, amount)`. The wallet also needs a little Arbitrum
+  `GET /v1/card-routes/{id}/spending-approval` names its contract. Use that one: the sandbox token
+  differs from the Arbitrum Sepolia USDC that `GET /v1/config` names for the route. Anyone can
+  mint it to a test wallet with the token's `mint(address, amount)`. The wallet also needs a little Arbitrum
   Sepolia ETH for the approval's network fee.
 - The sandbox ID check passes only with the provider's test documents, uploaded with their file
   names unchanged, and a selfie taken on a phone. A renamed file is refused. Ask Rheon for the
   test documents.
 - You cannot trigger a test card payment yourself yet. Ask Rheon to send one to your test card.
-- Card limits are not available in the sandbox right now: `GET` and `PATCH /v1/cards/{id}/limits`
-  answer an error until the card provider fixes it.
