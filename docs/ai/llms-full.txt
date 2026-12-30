@@ -2,7 +2,7 @@
 
 > Rheon connects partners to payment providers through one API. These docs cover getting API access, reading what your key can do, onboarding your users as Rheon customers up to the provider's decision on each user, and then prices and payments: bank on-ramp, virtual accounts and bank off-ramp.
 
-This is the Rheon partner integration guide for AI assistants, the same content as the public docs at https://docs.rheon.io. It is public: every link below works with a plain GET. The API base URL is https://api.sandbox.rheon.io; partner keys are sandbox keys.
+This is the Rheon partner integration guide for AI assistants, the same content as the public docs at https://docs.rheon.io. It is public: every link below works with a plain GET. The API base URL is https://api.sandbox.rheon.io, the sandbox. A new partner key is a sandbox key. Some routes also run in production: https://docs.rheon.io/coverage says where each one runs.
 
 GET /v1/config can list routes, products or payment methods that these docs do not describe, and answers can carry values not documented here: skip a route or value you do not know, never fail on it.
 
@@ -85,8 +85,10 @@ then move money for them between fiat in a bank account and stablecoins in their
 Rheon prices each payment with the route's provider, creates it there and keeps its status
 current. You build every screen your user sees.
 
-> **Warning:** **Sandbox only.** Your key is a sandbox key: `GET /v1/config` answers
-> `"environment": "sandbox"`, and every user you share is verified on the provider's sandbox.
+> **Note:** **You start in the sandbox.** The first key you get is a sandbox key: `GET /v1/config` answers
+> `"environment": "sandbox"`, and every user you share is verified on the provider's sandbox. Some
+> routes also run in production today, such as Apple Pay and cross-chain transfers:
+> [Coverage](https://docs.rheon.io/integration/ai/coverage.md) says for each route where it runs.
 
 > **Tip:** **Using an AI assistant?** Paste this line into it.
 > It then reads these docs and the API reference by itself.
@@ -101,7 +103,8 @@ Each route in your config is one product, run by one provider. Your key can use 
 `GET /v1/config` lists for it. A route's `from` and `to` say what it moves: fiat money (a local
 currency) on one side, and a crypto asset (a stablecoin) on one chain on the other. The products
 below are not tied to one asset: read the routes in your config for what your key can use, and
-[Coverage](https://docs.rheon.io/integration/ai/coverage.md) for what the sandbox routes move today.
+[Coverage](https://docs.rheon.io/integration/ai/coverage.md) for what each route moves and whether it runs in the sandbox only or in
+production too.
 
 **Buy crypto (on-ramp)**
 
@@ -3841,9 +3844,9 @@ and `provider` exactly as the config gives them.
 
 ## The card API: card details only
 
-> **Note:** **Not open for testing yet.** Rheon's side of the card API is built, in the sandbox and in
-> production, and switched off. It waits on the provider's card entry form, which is not released
-> yet. This page says what you can build now; Rheon tells you when your route can be tested.
+> **Note:** **In production for testing only.** The card API takes real card payments in production, USD to
+> USDC on `solana`, for your own testers. It is not open to all users yet, so don't offer it to your
+> users. Rheon switches it on for each partner and tells you when your route can be tested.
 
 The card API uses the same requests, fields and statuses as the rest of this page. Only what the
 link opens changes:
@@ -3868,6 +3871,22 @@ Rheon offers the card API to users outside the EEA, the UK and the US only, judg
 `country` and `userIp` you send with the quote. A user whose country of residence or IP location is in the EEA,
 the UK or the US, or whose country cannot be told, gets `400 no_route` with `details.reason`
 `not_available_for_user`, and nothing is stored.
+
+Cards issued in the US do not work at the moment either, wherever the user is. Rheon never sees
+the card, so the quote is still priced and the payment then fails on the card form. Ask the user
+for a card issued outside the US.
+
+For now, the card also has to be issued in the country the user's connection (IP address) is in.
+
+A card that was already used for a card payment can't be entered again at the moment, whether that
+payment was declined or went through. The card form then
+says "The result of this submission is unavailable. It may have been received." Read the transaction
+before the user pays again: while it is `action_required`, the user can enter a different card on
+the same page.
+
+The card provider refuses no other cards. The user's own bank can still decline a payment, for
+example over a card limit. The provider doesn't send Rheon the decline reason at the moment, so a
+`failed` transaction can't say why the card was declined.
 
 ### KYC stays on your side
 
@@ -5316,7 +5335,7 @@ transaction is the result.
 | `rheon:resize` | `height`: the content height. `inline` follows it. |
 | `rheon:step` | `step` (`amount`, `method`, `destination`, `review`, `verification`, `payment`, `status`, `done`, `help`, `other`) and `journey`. |
 | `rheon:transaction_created` | `transactionId` and `journey`. |
-| `rheon:transaction_updated` | `transactionId` and `status`, as `GET /v1/transactions/{id}` names it. |
+| `rheon:transaction_updated` | `transactionId` and `status`: `pending` while the payment runs, then `completed`, `failed`, `expired` or `refunded`; `unknown` while Rheon checks it. `GET /v1/transactions/{id}` tells the steps inside `pending`. |
 | `rheon:virtual_account_ready` | `virtualAccountId`. |
 | `rheon:kyc_required` | The user must verify before paying. |
 | `rheon:external_opened` | A provider page opened, `kind` `iframe`, `popup`, `redirect` or `link`. |
@@ -5332,7 +5351,8 @@ New event types and values can appear: skip what you do not know. `tab` gets onl
 server.
 
 On a `bridge` visit, `transactionId` is the cross-chain transfer's id: read it as on
-[Cross-chain transfers](https://docs.rheon.io/integration/ai/products/bridge.md), not with `GET /v1/transactions/{id}`.
+[Cross-chain transfers](https://docs.rheon.io/integration/ai/products/bridge.md), not with `GET /v1/transactions/{id}`. The event says
+`failed` for a `refunded` transfer and `unknown` for a `partial` one.
 
 ## Without embed.js
 
@@ -6317,9 +6337,13 @@ partner, so what your key may use is always what `GET /v1/config` reports, under
 
 > **Note:** **In production:** native Apple Pay (USD to USDC on `solana`), Apple Pay on Rheon's hosted
 > payment page (EUR to USDC on `solana`), cross-chain transfers and the
-> [bank routes in production](#bank-routes-in-production) (from USDC on `solana`). Every
-> other route on this page, which is every other bank route, card checkout, card cash-out and native
-> Google Pay, runs in the sandbox only.
+> [bank routes in production](#bank-routes-in-production) (from USDC on `solana`).
+>
+> **In production for testing only:** card checkout on the card API (USD to USDC on `solana`). It is
+> for a partner's own testers and not open to all users yet.
+>
+> Every other route on this page, which is every other bank route, every other card checkout route,
+> card cash-out and native Google Pay, runs in the sandbox only.
 
 How to read the tables:
 
@@ -6329,7 +6353,8 @@ How to read the tables:
   is paid. Who can verify with the provider follows the provider's own rules: the customer's
   identity step tells you.
 - **Runs in** says Sandbox for a route that runs in the sandbox only, and Production for one that
-  is on in production.
+  is on in production. "Production, testing only" is a route that takes real payments from a
+  partner's own testers and is not open to all users yet.
 - **Provider**: every bank route runs with Rheon's bank provider and every card, Apple Pay and
   Google Pay route with Rheon's card provider. Your config names it in each route's `provider`.
 
@@ -6438,6 +6463,9 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 [Native Google Pay](https://docs.rheon.io/integration/ai/products/google-pay.md), [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md) and
 [Card cash-out](https://docs.rheon.io/integration/ai/products/card-cash-out.md).
 
+On the card API, a card issued in the US is refused at the moment, wherever the user is. For now, the
+card also has to be issued in the country the user's connection is in.
+
 | `product`, `paymentMethod`, buy or sell | From | To | Countries | Runs in |
 | --- | --- | --- | --- | --- |
 | `apple_pay_onramp`, `apple_pay`, buy | The currency your config names in `from` (USD with Rheon's test price) | USDT on `ethereum-sepolia` | Outside the EEA and UK | Sandbox |
@@ -6446,6 +6474,7 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 | Apple Pay, hosted page, buy | EUR | USDC on `solana` | Where the provider takes it | Production |
 | `google_pay_onramp`, `google_pay`, buy | USD | USDT on `ethereum-sepolia` | Outside the EEA, UK and US | Sandbox |
 | `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA, UK and US | Sandbox |
+| `card_onramp`, `card`, buy, on the card API | USD | USDC on `solana` | Where the provider takes cards; on the card API outside the EEA, UK and US | Production, testing only |
 | `card_offramp`, `card_payout`, sell | USDT on `ethereum-sepolia` | EUR, to a Visa or Mastercard | Outside the EEA, UK and US | Sandbox |
 
 ## Cross-chain transfers

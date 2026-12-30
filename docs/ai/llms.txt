@@ -2,7 +2,7 @@
 
 > Rheon connects partners to payment providers through one API. These docs cover getting API access, reading what your key can do, onboarding your users as Rheon customers up to the provider's decision on each user, and then prices and payments: bank on-ramp, virtual accounts and bank off-ramp.
 
-This is the Rheon partner integration guide for AI assistants, the same content as the public docs at https://docs.rheon.io. It is public: every link below works with a plain GET. The API base URL is https://api.sandbox.rheon.io; partner keys are sandbox keys.
+This is the Rheon partner integration guide for AI assistants, the same content as the public docs at https://docs.rheon.io. It is public: every link below works with a plain GET. The API base URL is https://api.sandbox.rheon.io, the sandbox. A new partner key is a sandbox key. Some routes also run in production: https://docs.rheon.io/coverage says where each one runs.
 
 GET /v1/config can list routes, products or payment methods that these docs do not describe, and answers can carry values not documented here: skip a route or value you do not know, never fail on it.
 

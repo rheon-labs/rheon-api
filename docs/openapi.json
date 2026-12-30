@@ -144,7 +144,7 @@
           "US"
         ],
         "unknownCountry": "refused",
-        "source": "The provider, 21 December 2026: the card API serves no EEA or UK user. The US: Rheon's own precaution since one sandbox payment from a US IP was cancelled (24 December 2026); not confirmed for production.",
+        "source": "The provider, 21 December 2026: the card API serves no EEA or UK user. The US: the provider, 30 December 2026: US transactions are unavailable at this moment.",
         "docs": {
           "cell": "the card API outside the EEA, UK and US",
           "pages": [

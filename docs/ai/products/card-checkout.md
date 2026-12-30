@@ -17,9 +17,9 @@ and `provider` exactly as the config gives them.
 
 ## The card API: card details only
 
-> **Note:** **Not open for testing yet.** Rheon's side of the card API is built, in the sandbox and in
-> production, and switched off. It waits on the provider's card entry form, which is not released
-> yet. This page says what you can build now; Rheon tells you when your route can be tested.
+> **Note:** **In production for testing only.** The card API takes real card payments in production, USD to
+> USDC on `solana`, for your own testers. It is not open to all users yet, so don't offer it to your
+> users. Rheon switches it on for each partner and tells you when your route can be tested.
 
 The card API uses the same requests, fields and statuses as the rest of this page. Only what the
 link opens changes:
@@ -44,6 +44,22 @@ Rheon offers the card API to users outside the EEA, the UK and the US only, judg
 `country` and `userIp` you send with the quote. A user whose country of residence or IP location is in the EEA,
 the UK or the US, or whose country cannot be told, gets `400 no_route` with `details.reason`
 `not_available_for_user`, and nothing is stored.
+
+Cards issued in the US do not work at the moment either, wherever the user is. Rheon never sees
+the card, so the quote is still priced and the payment then fails on the card form. Ask the user
+for a card issued outside the US.
+
+For now, the card also has to be issued in the country the user's connection (IP address) is in.
+
+A card that was already used for a card payment can't be entered again at the moment, whether that
+payment was declined or went through. The card form then
+says "The result of this submission is unavailable. It may have been received." Read the transaction
+before the user pays again: while it is `action_required`, the user can enter a different card on
+the same page.
+
+The card provider refuses no other cards. The user's own bank can still decline a payment, for
+example over a card limit. The provider doesn't send Rheon the decline reason at the moment, so a
+`failed` transaction can't say why the card was declined.
 
 ### KYC stays on your side
 

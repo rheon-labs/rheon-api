@@ -9,9 +9,13 @@ partner, so what your key may use is always what `GET /v1/config` reports, under
 
 > **Note:** **In production:** native Apple Pay (USD to USDC on `solana`), Apple Pay on Rheon's hosted
 > payment page (EUR to USDC on `solana`), cross-chain transfers and the
-> [bank routes in production](#bank-routes-in-production) (from USDC on `solana`). Every
-> other route on this page, which is every other bank route, card checkout, card cash-out and native
-> Google Pay, runs in the sandbox only.
+> [bank routes in production](#bank-routes-in-production) (from USDC on `solana`).
+>
+> **In production for testing only:** card checkout on the card API (USD to USDC on `solana`). It is
+> for a partner's own testers and not open to all users yet.
+>
+> Every other route on this page, which is every other bank route, every other card checkout route,
+> card cash-out and native Google Pay, runs in the sandbox only.
 
 How to read the tables:
 
@@ -21,7 +25,8 @@ How to read the tables:
   is paid. Who can verify with the provider follows the provider's own rules: the customer's
   identity step tells you.
 - **Runs in** says Sandbox for a route that runs in the sandbox only, and Production for one that
-  is on in production.
+  is on in production. "Production, testing only" is a route that takes real payments from a
+  partner's own testers and is not open to all users yet.
 - **Provider**: every bank route runs with Rheon's bank provider and every card, Apple Pay and
   Google Pay route with Rheon's card provider. Your config names it in each route's `provider`.
 
@@ -130,6 +135,9 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 [Native Google Pay](https://docs.rheon.io/integration/ai/products/google-pay.md), [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md) and
 [Card cash-out](https://docs.rheon.io/integration/ai/products/card-cash-out.md).
 
+On the card API, a card issued in the US is refused at the moment, wherever the user is. For now, the
+card also has to be issued in the country the user's connection is in.
+
 | `product`, `paymentMethod`, buy or sell | From | To | Countries | Runs in |
 | --- | --- | --- | --- | --- |
 | `apple_pay_onramp`, `apple_pay`, buy | The currency your config names in `from` (USD with Rheon's test price) | USDT on `ethereum-sepolia` | Outside the EEA and UK | Sandbox |
@@ -138,6 +146,7 @@ page. How each one works: [Native Apple Pay](https://docs.rheon.io/integration/a
 | Apple Pay, hosted page, buy | EUR | USDC on `solana` | Where the provider takes it | Production |
 | `google_pay_onramp`, `google_pay`, buy | USD | USDT on `ethereum-sepolia` | Outside the EEA, UK and US | Sandbox |
 | `card_onramp`, `card`, buy | EUR | USDT on `ethereum-sepolia` | Where the provider takes cards; on the card API outside the EEA, UK and US | Sandbox |
+| `card_onramp`, `card`, buy, on the card API | USD | USDC on `solana` | Where the provider takes cards; on the card API outside the EEA, UK and US | Production, testing only |
 | `card_offramp`, `card_payout`, sell | USDT on `ethereum-sepolia` | EUR, to a Visa or Mastercard | Outside the EEA, UK and US | Sandbox |
 
 ## Cross-chain transfers

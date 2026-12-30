@@ -7,8 +7,10 @@ then move money for them between fiat in a bank account and stablecoins in their
 Rheon prices each payment with the route's provider, creates it there and keeps its status
 current. You build every screen your user sees.
 
-> **Warning:** **Sandbox only.** Your key is a sandbox key: `GET /v1/config` answers
-> `"environment": "sandbox"`, and every user you share is verified on the provider's sandbox.
+> **Note:** **You start in the sandbox.** The first key you get is a sandbox key: `GET /v1/config` answers
+> `"environment": "sandbox"`, and every user you share is verified on the provider's sandbox. Some
+> routes also run in production today, such as Apple Pay and cross-chain transfers:
+> [Coverage](https://docs.rheon.io/integration/ai/coverage.md) says for each route where it runs.
 
 > **Tip:** **Using an AI assistant?** Paste this line into it.
 > It then reads these docs and the API reference by itself.
@@ -23,7 +25,8 @@ Each route in your config is one product, run by one provider. Your key can use 
 `GET /v1/config` lists for it. A route's `from` and `to` say what it moves: fiat money (a local
 currency) on one side, and a crypto asset (a stablecoin) on one chain on the other. The products
 below are not tied to one asset: read the routes in your config for what your key can use, and
-[Coverage](https://docs.rheon.io/integration/ai/coverage.md) for what the sandbox routes move today.
+[Coverage](https://docs.rheon.io/integration/ai/coverage.md) for what each route moves and whether it runs in the sandbox only or in
+production too.
 
 **Buy crypto (on-ramp)**
 

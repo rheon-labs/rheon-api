@@ -158,7 +158,7 @@ transaction is the result.
 | `rheon:resize` | `height`: the content height. `inline` follows it. |
 | `rheon:step` | `step` (`amount`, `method`, `destination`, `review`, `verification`, `payment`, `status`, `done`, `help`, `other`) and `journey`. |
 | `rheon:transaction_created` | `transactionId` and `journey`. |
-| `rheon:transaction_updated` | `transactionId` and `status`, as `GET /v1/transactions/{id}` names it. |
+| `rheon:transaction_updated` | `transactionId` and `status`: `pending` while the payment runs, then `completed`, `failed`, `expired` or `refunded`; `unknown` while Rheon checks it. `GET /v1/transactions/{id}` tells the steps inside `pending`. |
 | `rheon:virtual_account_ready` | `virtualAccountId`. |
 | `rheon:kyc_required` | The user must verify before paying. |
 | `rheon:external_opened` | A provider page opened, `kind` `iframe`, `popup`, `redirect` or `link`. |
@@ -174,7 +174,8 @@ New event types and values can appear: skip what you do not know. `tab` gets onl
 server.
 
 On a `bridge` visit, `transactionId` is the cross-chain transfer's id: read it as on
-[Cross-chain transfers](https://docs.rheon.io/integration/ai/products/bridge.md), not with `GET /v1/transactions/{id}`.
+[Cross-chain transfers](https://docs.rheon.io/integration/ai/products/bridge.md), not with `GET /v1/transactions/{id}`. The event says
+`failed` for a `refunded` transfer and `unknown` for a `partial` one.
 
 ## Without embed.js
 
