@@ -145,7 +145,9 @@ where the share stands.
 Once the token was sent, while `shareToken.status` reads `sent`, `under_review` or
 `not_finished`, every Apple Pay quote for this customer reads the user's verification status at
 the provider again, at any amount: it turns `accepted` once the provider verified the user, or
-`failed`, and the quote is refused with `provider_kyc_failed`, when the verification failed. Do
+`failed`, and the quote is refused with `provider_kyc_failed`, when the verification failed. A card
+quote with the token's email does the same on a card route where Rheon switched the share token on
+(see [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md#a-share-token-kept-for-apple-pay-on-request)). Do
 not send another token meanwhile.
 
 If the provider refuses the token because the user's identity document or proof of address

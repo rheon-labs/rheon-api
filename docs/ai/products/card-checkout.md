@@ -31,8 +31,8 @@ link opens changes:
   signs the user in at the provider with the quote's `email`, and with the customer's first and
   last name when the provider has not verified the user yet, so the link is ready to use.
 - **The link** opens a card form that asks for the card details and, when the bank needs it,
-  3D Secure. It asks for no email code, no name or birth date and no identity documents. Open it
-  before `instructions.expiresAt`: it works for one hour and once.
+  3D Secure. It asks for no email code. Open it before `instructions.expiresAt`: it works for one
+  hour and once.
 - **Reading the transaction** (`GET /v1/transactions/{id}`) answers the same link while the user
   has to act, with or without the `User-Email` header.
 - **Status and delivery** are as in step 4: `processing`, then `completed` with
@@ -76,6 +76,30 @@ the user. For a customer the provider has not verified and Rheon has no name for
 `provide_share_token` and `contact.firstName` and `contact.lastName` in `missing` (the quote as
 `422 identity_required`), and nothing is priced. Send the share token with `contact`, as in
 [Send a share token](https://docs.rheon.io/integration/ai/integration/share-token.md), then quote again.
+
+### The quote says when verification is needed
+
+This part is for a card route where Rheon switched on the KYC check in the quote. Your config does
+not show this setting: ask Rheon which of your routes have it.
+
+On such a route every card quote asks the provider whether this user needs full verification for
+the amount. The quote is priced only when none is needed, or when the provider says in that same
+quote that the user's verification is complete. A priced quote says `checks.kyc` `not_required`.
+
+Otherwise the answer is `422 identity_required` with one next step in `nextAction`, in the same
+shape as on native Apple Pay, and nothing is priced or stored:
+
+| `nextAction.type` | What you do |
+| --- | --- |
+| `provide_share_token` | Send a share token with the fields in `missing`, as in [Send a share token](https://docs.rheon.io/integration/ai/integration/share-token.md), then quote again. |
+| `wait_for_review` | The provider is still checking the user. Quote again: each quote reads the status again. |
+| `contact_support` | The user can't pay this amount by card now. Offer another route. `error.partnerCode` `provider_kyc_not_possible` means a share token was already sent and the verification is not complete. |
+
+The other codes are the ones in
+[Routes with KYC before the payment](https://docs.rheon.io/integration/ai/products/apple-pay.md#routes-with-kyc-before-the-payment). Send the quote with
+the `email` the share token came with: another one answers `400 invalid_request` with
+`details.reason` `email_mismatch`. On such a route, `GET /v1/routes/{id}/readiness` can answer
+`unknown` for a user where it answered `ready` before: the quote decides.
 
 ### When the card form does not open
 
@@ -132,7 +156,12 @@ user's first Apple Pay quote. On a card route where Rheon switched this on for y
 a card quote passes that kept token to the provider too:
 
 - Only once. A share token works once: after a card quote sent it, a later Apple Pay quote
-  reads the user's status at the provider and sends nothing.
+  reads the user's status at the provider and sends nothing. The provider can hold a separate user
+  for Apple Pay, so that status can be unfinished even when the card one is complete, see
+  [Identity status](https://docs.rheon.io/integration/ai/integration/identity-status.md#the-share-token-on-native-apple-pay).
+- While `shareToken.status` reads `sent`, `under_review` or `not_finished`, every later card quote
+  with the token's email reads the user's verification status at the provider again: it turns
+  `accepted` once the provider verified the user. Nothing reads it between quotes.
 - Only with the email the token came with. Another `email` on the quote sends nothing and keeps
   the token.
 - Only while the token is fresh (about 18 minutes after Rheon got it), as on Apple Pay.

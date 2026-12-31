@@ -110,7 +110,7 @@ does not clear this rejection.
 | `kept_for_payment` | Kept until the user's Apple Pay quote (or a card quote, where Rheon switched that on: see [Card checkout](https://docs.rheon.io/integration/ai/products/card-checkout.md#a-share-token-kept-for-apple-pay-on-request)). Nothing to do. |
 | `sent` | Passed to the provider, no answer read yet. Nothing to do. |
 | `under_review` | The provider is reviewing it. Nothing to do: the payment may still ask the user to verify. |
-| `accepted` | The provider verified the user, and the entry's `state` is `verified`. The payment goes through without a verification step. |
+| `accepted` | The provider verified the user, and the entry's `state` is `verified`. The payment goes through without a verification step on the product this answer was read for, Apple Pay or cards (see below the table). |
 | `not_finished` | The provider's verification is not finished. The provider asks the user during the payment. |
 | `not_usable` | The provider cannot use a share for this user. It verifies the user itself during the payment. |
 | `failed` | The provider's verification failed, and the entry's `state` is `rejected` with `nextAction` `contact_support`. This user cannot pay on this route. |
@@ -121,8 +121,18 @@ does not clear this rejection.
 While `shareToken.status` reads `sent`, `under_review` or `not_finished`, every native Apple Pay
 quote for this customer reads the user's verification status at the provider again, at any
 amount: it turns `accepted` once the provider verified the user, or `failed`, and the quote is
-refused with `provider_kyc_failed`, when the verification failed. Every later quote for this
-customer then stops at the `rejected` entry, before any call to the provider:
+refused with `provider_kyc_failed`, when the verification failed. A card quote does the same on a card route
+where Rheon switched the share token on, when its `email` is the one the token came with. Nothing
+reads the status between quotes.
+
+Rheon keeps one share and one `shareToken.status` per customer for native Apple Pay and card
+checkout, and it holds the last answer read for either. The provider can hold a separate user for
+each, even with the same email, and each has its own verification: one completed for cards does not
+automatically count for Apple Pay, or the other way round. So `accepted` after a card quote does
+not prove that the user is verified for Apple Pay: the Apple Pay quote decides.
+
+After a failed verification, every later quote for this
+customer stops at the `rejected` entry, before any call to the provider:
 `422 identity_required` with `nextAction` `contact_support`.
 
 A fresh share token replaces a token that was never sent. Once the provider took one, or
