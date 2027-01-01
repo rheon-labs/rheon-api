@@ -138,4 +138,26 @@ merchant's name and country, and a `declineReason` for a declined payment. The
 - The sandbox ID check passes only with the provider's test documents, uploaded with their file
   names unchanged, and a selfie taken on a phone. A renamed file is refused. Ask Rheon for the
   test documents.
-- You cannot trigger a test card payment yourself yet. Ask Rheon to send one to your test card.
+
+### Test card payments
+
+Make a test payment on an `active` card yourself:
+
+```http
+POST /v1/cards/crd_01m3283a1b2c3d4e5f6g7h8j9k/simulate-payment
+Idempotency-Key: 5b0c1f0e-2f5e-4b7e-9a55-6d1d2f7a9c10
+Content-Type: application/json
+
+{
+  "outcome": "declined",
+  "amount": "60.00"
+}
+```
+
+- `outcome` is `completed` or `declined`. `amount` is positive, in the card's currency.
+- For a purchase in another currency, also send `originalAmount` and `originalCurrency`. Rheon
+  converts nothing.
+- The answer is `201` with the payment. `GET /v1/cards/{id}/payments` lists it at once, marked
+  `simulated` `true`, and `card.payment.updated` is sent.
+- You choose the outcome: the wallet's balance, its spending approval and the card's limits are not
+  checked, and no test USDC moves. A declined payment has `declineReason` `insufficient_funds`.

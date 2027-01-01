@@ -9999,6 +9999,203 @@ Example "Example: error envelope": Every error uses this envelope. `code` is sta
 }
 ```
 
+### POST /v1/cards/{id}/simulate-payment
+
+**Sandbox only: make a test payment on your card**
+
+Operation id: `simulateCardPayment`
+
+Sandbox keys only; on production this call answers `403 permission_denied` with `details.reason: sandbox_only` and nothing is stored. The card must be `active` (`409 invalid_state`, `card_not_active` otherwise) and its card issuing route switched on. Makes one test purchase at a test merchant, `completed` or `declined` as you choose, so you can build and test your payment list, your webhook and your decline screen. It shows at once in GET /v1/cards/{id}/payments with `simulated: true` and sends `card.payment.updated`, like any card payment. You choose the outcome: the wallet's balance, its spending approval and the card's limits are not checked, and no money or test token moves. `amount` is positive, in the card's currency; the payment shows it negative, as a debit. For a purchase in another currency send `originalAmount` and `originalCurrency` too; Rheon converts nothing. A declined payment carries `declineReason: insufficient_funds`. The card provider is never called, so the payment does not exist in its own records. The same Idempotency-Key always answers from the first request and never makes a second payment. Each key may send 10 at once, refilled at 10 per minute (`429 rate_limited` with `retry.afterMs` beyond that); refused requests do not count.
+
+#### Parameters
+
+- `id` (path, string, required): Card id (crd_...) from the Server response of your own POST /v1/cards
+- `Idempotency-Key` (header, string, required, min length 1, max length 200): Keep the same key only to retry the exact same request: the same key and body replay the first answer, and after 24 hours a finished key is forgotten; a key whose first request stopped without any answer is kept until we resolve it. An answer whose `retry.safe` is true (a 5xx, a 429, or a 409 saying a request is still running) is not kept: send the same request with the same key again after `retry.afterMs`. A 409 idempotency_conflict with `details.reason` `unresolved_after_crash` means the first request with this key stopped without an answer and may have run: do not send it again with a new key; check whether the resource exists (for example GET it; for a customer, send POST /v1/customers again with the same `externalId`: if the customer exists, the answer is 409 customer_exists with its id and nothing on it changes) or contact support with the key. Use a new key for every new intentional action. The same key with a different body answers 409 idempotency_conflict.
+
+#### Request body
+
+Required.
+
+Content type `application/json`.
+
+Type: SimulateCardPaymentRequest (see Schemas)
+
+Example "Example: a purchase that goes through": Illustrative data. The ids in this example are not stored records: use the ids from the Server response of your own requests.
+
+```json
+{
+  "outcome": "completed",
+  "amount": "10.00"
+}
+```
+
+Example "Example: a declined purchase": Illustrative data. The ids in this example are not stored records: use the ids from the Server response of your own requests.
+
+```json
+{
+  "outcome": "declined",
+  "amount": "60.00"
+}
+```
+
+Example "Example: a purchase in USD on a EUR card": Illustrative data. The ids in this example are not stored records: use the ids from the Server response of your own requests.
+
+```json
+{
+  "outcome": "completed",
+  "amount": "8.60",
+  "originalAmount": "10.00",
+  "originalCurrency": "USD"
+}
+```
+
+#### Responses
+
+**HTTP 201**: The test payment, as GET /v1/cards/{id}/payments lists it
+
+Content type `application/json`.
+
+Type: CardPaymentResponse (see Schemas)
+
+Example "Example: completed": Illustrative data. The ids in this example are not stored records: use the ids from the Server response of your own requests.
+
+```json
+{
+  "cardPaymentId": "cpm_01m3283c1b2c3d4e5f6g7h8j9k",
+  "cardId": "crd_01m3283a1b2c3d4e5f6g7h8j9k",
+  "kind": "purchase",
+  "state": "completed",
+  "amount": "-10.00",
+  "currency": "EUR",
+  "originalAmount": null,
+  "originalCurrency": null,
+  "merchantName": "Test merchant",
+  "merchantCountry": "DE",
+  "declineReason": null,
+  "simulated": true,
+  "occurredAt": "2026-12-31T20:00:00.000Z",
+  "version": 1,
+  "updatedAt": "2026-12-31T20:00:00.000Z"
+}
+```
+
+Example "Example: declined": Illustrative data. The ids in this example are not stored records: use the ids from the Server response of your own requests.
+
+```json
+{
+  "cardPaymentId": "cpm_01m3283d1b2c3d4e5f6g7h8j9k",
+  "cardId": "crd_01m3283a1b2c3d4e5f6g7h8j9k",
+  "kind": "purchase",
+  "state": "declined",
+  "amount": "-60.00",
+  "currency": "EUR",
+  "originalAmount": null,
+  "originalCurrency": null,
+  "merchantName": "Test merchant",
+  "merchantCountry": "DE",
+  "declineReason": "insufficient_funds",
+  "simulated": true,
+  "occurredAt": "2026-12-31T20:00:00.000Z",
+  "version": 1,
+  "updatedAt": "2026-12-31T20:00:00.000Z"
+}
+```
+
+**Any error**: Error. Every error uses one envelope; `code` is stable and `requestId` identifies the request.
+
+Content type `application/json`.
+
+Type: ErrorEnvelope (see Schemas)
+
+Example "Example: 404 not_found (card)": Answered for an id your key cannot see. An id that does not exist and an id that belongs to another partner or environment both answer the same 404 not_found, so a response never reveals another partner's records.
+
+```json
+{
+  "error": {
+    "code": "not_found",
+    "message": "Customer not found",
+    "requestId": "req_..."
+  }
+}
+```
+
+Example "Example: 403 permission_denied": The stage is not available on this route for your key: `details.reason` is `not_enabled`, `temporarily_unavailable` or `not_supported`, as GET /v1/config shows it. Nothing was created.
+
+```json
+{
+  "error": {
+    "code": "permission_denied",
+    "message": "This route is not available for pricing",
+    "requestId": "req_01m3282zfq2c4n6r8t0v2x4z6b",
+    "details": {
+      "stage": "pricing",
+      "reason": "not_enabled",
+      "routeId": "rte_01m3282v8k3q0d6f2g7h9j4k5m"
+    }
+  }
+}
+```
+
+Example "Example: 409 invalid_state": The request does not take this now (`details.status`), for example while it is `submitting`. Nothing from this call was kept.
+
+```json
+{
+  "error": {
+    "code": "invalid_state",
+    "message": "This data request does not take data now",
+    "requestId": "req_01m3282zfq2c4n6r8t0v2x4z6b",
+    "details": {
+      "status": "in_review"
+    },
+    "retry": {
+      "safe": false,
+      "afterMs": null,
+      "action": "none"
+    }
+  }
+}
+```
+
+Example "Example: 403 permission_denied (a production key in the docs playground)": The request playground in the Rheon docs takes sandbox keys only. On production, a production key sent from there is refused before anything runs; the same key works from your own server. The sandbox does not accept a production key at all: it answers `401 unauthorized`, as for an unknown key.
+
+```json
+{
+  "error": {
+    "code": "permission_denied",
+    "message": "The docs playground takes sandbox keys only: use a sandbox key in the docs playground. Nothing was done.",
+    "requestId": "req_01m3282zfq2c4n6r8t0v2x4z6b",
+    "details": {
+      "reason": "sandbox_only"
+    },
+    "retry": {
+      "safe": false,
+      "afterMs": null,
+      "action": "none"
+    }
+  }
+}
+```
+
+Example "Example: error envelope": Every error uses this envelope. `code` is stable; quote `requestId` when you contact support.
+
+```json
+{
+  "error": {
+    "code": "quote_expired",
+    "message": "Quote is no longer valid",
+    "requestId": "req_01m3282zfq2c4n6r8t0v2x4z6b",
+    "details": {
+      "reason": "expired"
+    },
+    "retry": {
+      "safe": false,
+      "afterMs": null,
+      "action": "create_new_quote"
+    }
+  }
+}
+```
+
 Group: **Webhooks**: Signed notices that one of your resources changed, on sandbox and production keys; the resource's GET stays the evidence.
 
 ### POST /v1/webhook-endpoints
@@ -13078,12 +13275,44 @@ Type: object
     - `merchantName` (string, required, nullable)
     - `merchantCountry` (string, required, nullable)
     - `declineReason` (string, required, nullable)
+    - `simulated` (boolean, optional, one of `true`): Sandbox only: present (true) on a payment POST /v1/cards/{id}/simulate-payment made; absent on every other payment.
     - `occurredAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     - `version` (integer, required, min 0, max 9007199254740991)
     - `updatedAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
     - No other fields are allowed.
 - `nextCursor` (string, required, nullable)
 - `hasMore` (boolean, required)
+- No other fields are allowed.
+
+### SimulateCardPaymentRequest
+
+Type: object
+
+- `outcome` (string, required, one of `completed`, `declined`)
+- `amount` (string, required, pattern `^\d{1,9}(\.\d{1,6})?$`): What the user pays, in the card's currency, major units, positive; at most the currency's decimals.
+- `originalAmount` (string, optional, pattern `^\d{1,9}(\.\d{1,6})?$`): For a purchase in another currency: the amount in it, positive. Rheon converts nothing. Send it with `originalCurrency`.
+- `originalCurrency` (string, optional, pattern `^[A-Z]{3}$`): The currency of `originalAmount`, such as USD.
+- No other fields are allowed.
+
+### CardPaymentResponse
+
+Type: object
+
+- `cardPaymentId` (string, required)
+- `cardId` (string, required)
+- `kind` (string, required, one of `purchase`, `atm_withdrawal`, `refund`, `adjustment`, `other`)
+- `state` (string, required, one of `pending`, `completed`, `declined`, `reversed`)
+- `amount` (string, required, pattern `^-?\d+(\.\d+)?$`)
+- `currency` (string, required)
+- `originalAmount` (string, required, nullable, pattern `^-?\d+(\.\d+)?$`)
+- `originalCurrency` (string, required, nullable)
+- `merchantName` (string, required, nullable)
+- `merchantCountry` (string, required, nullable)
+- `declineReason` (string, required, nullable)
+- `simulated` (boolean, optional, one of `true`): Sandbox only: present (true) on a payment POST /v1/cards/{id}/simulate-payment made; absent on every other payment.
+- `occurredAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
+- `version` (integer, required, min 0, max 9007199254740991)
+- `updatedAt` (string (date-time), required, pattern `^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$`)
 - No other fields are allowed.
 
 ### RequirementNode

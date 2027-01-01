@@ -105,5 +105,5 @@ For the contact fields, set `PKPaymentRequest.requiredBillingContactFields` to
 Nothing else. On a website, your merchant identity certificate and its key stay with you.
 
 Rheon then switches Apple Pay on for your key, in the sandbox first.
-Production comes later, once Rheon has finished its own production setup. The payment itself is on
-[Pay with Apple Pay](https://docs.rheon.io/integration/ai/products/apple-pay.md).
+In production, native Apple Pay runs from USD to USDC on `solana`, and Rheon switches it on for
+each partner separately. The payment itself is on [Pay with Apple Pay](https://docs.rheon.io/integration/ai/products/apple-pay.md).

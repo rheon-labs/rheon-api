@@ -13,8 +13,9 @@ Before the first payment, prepare your Apple account and your website or app: se
 A native Apple Pay route has `product` `apple_pay_onramp` and `paymentMethod` `apple_pay` in
 [your config](https://docs.rheon.io/integration/ai/integration/config.md). Rheon switches it on for each partner: until then its
 `availability` reads `enabled` false with `reason` `not_enabled`. Ask Rheon.
-Rheon switches it on in the sandbox first, and in production once Rheon has finished its own production setup. Use its `routeId`
-and `provider` exactly as the config gives them.
+Rheon switches it on in the sandbox first. In production, native Apple Pay runs from USD to USDC on
+`solana`, and Rheon switches it on for each partner separately. Use its `routeId` and `provider`
+exactly as the config gives them.
 
 > **Note:** **In the sandbox,** a native Apple Pay route can use Rheon's test price. If your sandbox quote
 > returns `simulated: true`, Rheon priced it itself (1.00 USD per unit of crypto after one test fee
@@ -418,7 +419,9 @@ your side, send a fresh share token, then quote again. With `contact_support`,
 - `provider_kyc_not_possible`: the provider's verification is not finished after the token was
   sent, and a new token would be refused. Also a user the provider opened at `POST /v1/customers`
   with the token, when a card route shares the connection, and the provider's sign-in now asks a
-  name for that user that Rheon cannot send.
+  name for that user that Rheon cannot send. And a user whose token already went out on a card
+  quote: the provider can hold a separate user for Apple Pay, not verified yet even when the card
+  one is, see [Identity status](https://docs.rheon.io/integration/ai/integration/identity-status.md#the-share-token-on-native-apple-pay).
 - `provider_kyc_status_unknown`: the provider's status could not be read for 30 minutes after
   the token was sent.
 - `share_token_not_possible`: no token was kept for this user and none can be, for example no

@@ -25,7 +25,7 @@ its destination delivery evidence rather than using a timer as the result.
 
 ## Sandbox calls
 
-Four calls exist only in the sandbox. Each does what someone outside your app would do in
+Five calls exist only in the sandbox. Each does what someone outside your app would do in
 production: the provider's reviewer, the user's bank, or the provider reporting a payment. Native
 Apple Pay in the sandbox can use Rheon's test price, see [Native Apple Pay](https://docs.rheon.io/integration/ai/sandbox.md#native-apple-pay).
 For card checkout, see [Card checkout](https://docs.rheon.io/integration/ai/sandbox.md#card-checkout).
@@ -36,8 +36,9 @@ For card checkout, see [Card checkout](https://docs.rheon.io/integration/ai/sand
 | `POST /v1/transactions/{id}/simulate-bank-transfer` | Sends the user's bank transfer for a bank on-ramp, as the user's bank would. |
 | `POST /v1/virtual-accounts/{id}/simulate-deposit` | Sends a test bank deposit to a virtual account. |
 | `POST /v1/transactions/{id}/simulate-checkout` | Plays the outcome of a card checkout or native Apple Pay payment (paid, failed or delivered), as the provider would report it. |
+| `POST /v1/cards/{id}/simulate-payment` | Makes a test payment on a card you issued, completed or declined, see [Card issuing](https://docs.rheon.io/integration/ai/products/card-issuing.md). |
 
-The same rules hold for all four:
+The same rules hold for all five:
 
 - They work with a sandbox key only. The sandbox answers a production key with
   `401 unauthorized`, the same as an unknown key. On production these calls answer
@@ -48,8 +49,8 @@ The same rules hold for all four:
 - Every call needs an `Idempotency-Key`. The same key always gives the first answer and never
   sends twice.
 - Each key may send 10 at once, refilled at 10 per minute. Beyond that the answer is
-  `429 rate_limited` with `retry.afterMs`. The checkout call counts on its own, with the same
-  numbers.
+  `429 rate_limited` with `retry.afterMs`. The checkout call and the card payment call each count on their own, with the
+  same numbers.
 
 The first three go through the provider's sandbox:
 

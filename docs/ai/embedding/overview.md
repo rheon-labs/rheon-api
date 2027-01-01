@@ -177,6 +177,10 @@ On a `bridge` visit, `transactionId` is the cross-chain transfer's id: read it a
 [Cross-chain transfers](https://docs.rheon.io/integration/ai/products/bridge.md), not with `GET /v1/transactions/{id}`. The event says
 `failed` for a `refunded` transfer and `unknown` for a `partial` one.
 
+On a `bridge` visit the widget tells the user the transfer is done as soon as the money is in the
+destination wallet. Your page gets `completed` a little later, once Rheon has confirmed the
+delivery, or `unknown` when that check fails.
+
 ## Without embed.js
 
 - **A frame:** put `widgetUrl` in an `iframe` with the `allow` list above, on a page on your
