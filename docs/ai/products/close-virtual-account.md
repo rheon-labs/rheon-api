@@ -70,4 +70,5 @@ details. Rheon records it and delivers it to the account's wallet like any depos
 - Only a company's account can be closed, and only in the sandbox.
 - Closing is the only change to an open account: its wallet and currency cannot be changed.
   Close it and open a new one instead.
-- Payouts from a company's account to its own bank account are not offered.
+- A virtual account only receives money. To pay the company's crypto out to its own bank account,
+  use the [bank off-ramp](https://docs.rheon.io/integration/ai/products/bank-offramp.md) ("A company's own account").

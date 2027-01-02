@@ -55,8 +55,9 @@ Content-Type: application/json
 
 - `source.walletAddress` is the only wallet the crypto may come from.
 - `destination.bankAccount` must be the customer's own account, held in their name.
-  Accounts of other people are not supported. Rheon passes `firstName` and `lastName` to the provider
-  as you send them, and the provider runs its own checks. A customer that is a verified company
+  Accounts of other people are not supported, except a verified company's SEPA payout to a supplier,
+  see "A company's SEPA payout to a supplier" below. Rheon passes `firstName` and `lastName` to the
+  provider as you send them, and the provider runs its own checks. A customer that is a verified company
   sends `companyName` instead of `firstName` and `lastName`, see "A company's own account" below.
 - `iban` may have spaces and any case. An IBAN whose check digits are wrong answers
   `400 invalid_request`, and the quote stays unused.
@@ -214,7 +215,7 @@ company that sends a person's names on `sepa_payout`, `faster_payments_payout`, 
 Payouts to another person's or company's account are not offered, except a company's SEPA payout
 to a supplier below.
 
-**A company's SEPA payout to a supplier (sandbox only).** A customer that is a verified company may
+**A company's SEPA payout to a supplier (sandbox and production).** A customer that is a verified company may
 pay out by `sepa_payout` to someone else's account, such as a supplier's: add `"thirdParty": true`
 to `destination.bankAccount`, with the payee's `iban` and its `firstName` and `lastName`, or its
 `companyName`, as the payee's bank holds it. The payee's name is not checked against the
@@ -236,7 +237,15 @@ else's account and keeps only that you declared it: the transaction shows
 
 - A person customer's `thirdParty` answers `400 invalid_request` with `details.reason`
   "third_party_not_supported".
-- In production it answers "third_party_sandbox_only" until Rheon offers it there.
+- In production it is available on the company SEPA payout routes Rheon switched on for your key
+  (`GET /v1/config` lists them).
+- The payee's name must be written without accents or special characters. A name that doesn't
+  match the IBAN may be rejected or returned by the payee's bank.
+- The payee's `iban` must be from a country in the SEPA area.
+- The payee does not see the company's name as the sender, and the request has no field for a
+  payment reference. Tell the payee which payment to expect.
+- When a payout funded with USDC is returned, the provider sends USDC back to the wallet that funded
+  it, usually within a few business days.
 - Without `thirdParty`, the account must still be the company's own, by its legal name.
 
 The `address` of `us_bank`, `swift`, `local_bank` and `local_iban` is `line1`, `line2` (optional), `city`, `postalCode`,

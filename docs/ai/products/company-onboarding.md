@@ -224,6 +224,7 @@ the company is verified.
 - Payouts to any account other than the company's own, except a SEPA payout to a supplier, and
   currency exchange. Its own EUR, GBP and USD accounts, and SEPA payouts to suppliers, are paid out
   in the sandbox: see [Bank off-ramp](https://docs.rheon.io/integration/ai/products/bank-offramp.md) ("A company's own account" and "A
-  company's SEPA payout to a supplier"); in production they are not offered yet.
+  company's SEPA payout to a supplier"). In production, SEPA payouts to its own EUR account and to
+  suppliers are available on the routes Rheon switched on for your key; GBP and USD are not offered there yet.
 - Signed challenges on chains other than EVM, and from contract wallets.
 - Any change to an open account other than closing it.
